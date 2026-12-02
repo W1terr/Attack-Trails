@@ -13,11 +13,13 @@ namespace Attacks
 	{
 		bool powerStart{ false };
 		bool attackStart{ false };
+		bool softStart{ false };   // a framework's input or effect event (BFCO's): begins an attack if none runs, never restarts one
 		bool swing{ false };
 		bool swingRight{ false };  // weaponSwing: the right hand's weapon swings
 		bool swingLeft{ false };   // weaponLeftSwing: the left hand's
 		bool preHit{ false };
 		bool hit{ false };
+		std::uint8_t hitHands{ 0 };  // the hands whose swing events came before the hit (1 right, 2 left), 0: none said
 		bool stop{ false };
 
 		bool          precision{ false };       // the animation has Precision's own hit windows
@@ -27,7 +29,7 @@ namespace Attacks
 		std::uint8_t  collisionRemoved{ 0 };    // the parts it closed (as above), 0xFF: all of them
 		bool          clipEdge{ false };
 
-		bool Any() const { return powerStart || attackStart || swing || preHit || hit || stop || precision || collisionAdd || collisionRemove || clipEdge; }
+		bool Any() const { return powerStart || attackStart || softStart || swing || preHit || hit || stop || precision || collisionAdd || collisionRemove || clipEdge; }
 	};
 
 	// adds the event sink to the actor's animation graphs (again when it got a new 3D); false if it has none

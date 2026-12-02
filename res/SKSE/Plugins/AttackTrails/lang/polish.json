@@ -145,5 +145,10 @@
 	"Precision's trail": "smuga Precision",
 	"Both": "Obie",
 	"Attack Trails only": "Tylko Attack Trails",
-	"Precision only": "Tylko Precision"
+	"Precision only": "Tylko Precision",
+	"Normal attacks": "Zwykłe ataki",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Zwykłe (nie potężne) ataki każdej broni stosują się do tego wiersza, a dwa wiersze wyżej dotyczą ataków potężnych. Tylko gdy „Także zwykłe ataki” jest włączone (strona Ustawienia).",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "„Także zwykłe ataki” jest wyłączone (strona Ustawienia): zwykłe ataki stosują się do wierszy wyżej, a ten mod nie zostawia na nich smug.",
+	"power attacks:": "ataki potężne:",
+	"normal attacks:": "zwykłe ataki:"
 }

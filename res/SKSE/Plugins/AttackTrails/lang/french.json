@@ -145,5 +145,10 @@
 	"Precision's trail": "traînée de Precision",
 	"Both": "Les deux",
 	"Attack Trails only": "Attack Trails seulement",
-	"Precision only": "Precision seulement"
+	"Precision only": "Precision seulement",
+	"Normal attacks": "Attaques normales",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Les attaques normales (non puissantes) de toutes les armes suivent cette ligne, et les deux lignes du dessus valent pour les attaques puissantes. Seulement quand « Attaques normales aussi » est activé (page Paramètres).",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "« Attaques normales aussi » est désactivé (page Paramètres) : les attaques normales suivent les lignes du dessus, et ce mod ne laisse aucune traînée sur elles.",
+	"power attacks:": "attaques puissantes :",
+	"normal attacks:": "attaques normales :"
 }

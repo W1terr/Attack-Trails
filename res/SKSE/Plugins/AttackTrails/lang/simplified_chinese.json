@@ -145,5 +145,10 @@
 	"Precision's trail": "Precision 的轨迹",
 	"Both": "两者",
 	"Attack Trails only": "仅 Attack Trails",
-	"Precision only": "仅 Precision"
+	"Precision only": "仅 Precision",
+	"Normal attacks": "普通攻击",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "所有武器的普通攻击（非强力攻击）按照这一行，上面两行则用于强力攻击。仅在“普通攻击也有”开启时有效（设置页面）。",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "“普通攻击也有”已关闭（设置页面）：普通攻击按照上面的行，本模组不会为它们留下轨迹。",
+	"power attacks:": "强力攻击：",
+	"normal attacks:": "普通攻击："
 }

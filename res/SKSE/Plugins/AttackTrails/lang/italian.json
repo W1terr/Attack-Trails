@@ -145,5 +145,10 @@
 	"Precision's trail": "scia di Precision",
 	"Both": "Entrambe",
 	"Attack Trails only": "Solo Attack Trails",
-	"Precision only": "Solo Precision"
+	"Precision only": "Solo Precision",
+	"Normal attacks": "Attacchi normali",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Gli attacchi normali (non potenti) di ogni arma seguono questa riga, e le due righe sopra valgono per gli attacchi potenti. Solo con «Anche attacchi normali» attivo (pagina Impostazioni).",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«Anche attacchi normali» è disattivato (pagina Impostazioni): gli attacchi normali seguono le righe sopra, e questa mod non lascia scie su di essi.",
+	"power attacks:": "attacchi potenti:",
+	"normal attacks:": "attacchi normali:"
 }

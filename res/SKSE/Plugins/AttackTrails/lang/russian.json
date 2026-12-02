@@ -145,5 +145,10 @@
 	"Precision's trail": "след Precision",
 	"Both": "Оба",
 	"Attack Trails only": "Только Attack Trails",
-	"Precision only": "Только Precision"
+	"Precision only": "Только Precision",
+	"Normal attacks": "Обычные атаки",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Обычные (не силовые) атаки любого оружия следуют этой строке, а две строки выше тогда относятся к силовым атакам. Только когда включено «И обычные атаки» (страница Настройки).",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«И обычные атаки» выключено (страница Настройки): обычные атаки следуют строкам выше, и этот мод не оставляет на них следов.",
+	"power attacks:": "силовые атаки:",
+	"normal attacks:": "обычные атаки:"
 }

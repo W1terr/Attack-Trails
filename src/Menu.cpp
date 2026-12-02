@@ -792,11 +792,20 @@ namespace Menu
 				const char* english;
 				int*        value;
 			};
-			const std::array<Row, 2> rows{ Row{ "Weapons without enchantment", &s.precisionPlain }, Row{ "Enchanted weapons", &s.precisionEnchanted } };
+			const std::array<Row, 3> rows{ Row{ "Weapons without enchantment", &s.precisionPlain }, Row{ "Enchanted weapons", &s.precisionEnchanted },
+				Row{ "Normal attacks", &s.precisionNormal } };
 			for (const auto& row : rows) {
+				const bool normal = row.value == &s.precisionNormal;
+				if (normal) {
+					Spacing();
+					BeginDisabled(!s.normalAttacks);
+				}
 				Text("%s", T(row.english));
 				if (row.value == &s.precisionEnchanted) {
 					Hint("Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.");
+				}
+				if (normal) {
+					Hint("Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).");
 				}
 				Indent();
 				for (int c = 0; c < Settings::kPrecisionChoices; ++c) {
@@ -806,6 +815,12 @@ namespace Menu
 					Changed(RadioButton(Id(Settings::kPrecisionChoiceNames[c], row.english).c_str(), row.value, c));
 				}
 				Unindent();
+				if (normal) {
+					EndDisabled();
+					if (!s.normalAttacks) {
+						TextColored(kDim, "%s", T("Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them."));
+					}
+				}
 			}
 			TextColored(kDim, "%s", T("Attack Trails only: Precision's trails are hidden, and these follow the other pages (a normal attack with Normal attacks too off leaves no trail at all)."));
 			TextColored(kDim, "%s", T("Precision only: Precision's own settings decide (its trails can be switched off in its menu)."));
@@ -828,7 +843,18 @@ namespace Menu
 				TextDisabled("%s", T(h.colored ? "enchanted" : "no enchantment"));
 				SameLine();
 				constexpr std::array<const char*, Settings::kPrecisionChoices> kDrawn{ "both trails", "Attack Trails' trail", "Precision's trail" };
-				TextColored(kGood, "%s", T(kDrawn[static_cast<std::size_t>(choice)]));
+				if (s.normalAttacks && Precision::Found()) {
+					// the two kinds of attacks may differ
+					TextDisabled("%s", T("power attacks:"));
+					SameLine();
+					TextColored(kGood, "%s", T(kDrawn[static_cast<std::size_t>(choice)]));
+					SameLine();
+					TextDisabled("%s", T("normal attacks:"));
+					SameLine();
+					TextColored(kGood, "%s", T(kDrawn[static_cast<std::size_t>(s.precisionNormal)]));
+				} else {
+					TextColored(kGood, "%s", T(kDrawn[static_cast<std::size_t>(choice)]));
+				}
 			}
 			if (!any) {
 				TextColored(kDim, "%s", T("no weapon drawn"));

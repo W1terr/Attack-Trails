@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4
+
+- Precision page: new "Normal attacks" row: Precision's trails, Attack Trails' or both for normal attacks, apart from power attacks (while "Normal attacks too" is on).
+- Dual wielding: only the weapon that strikes leaves a trail; combos striking right, then left trail each weapon for its own hit.
+- Trails no longer appear off to the side when the attack turns or moves you.
+- BFCO: normal attacks are no longer counted as power attacks, releasing the attack button no longer cuts a power attack's trail, and BFCO's power attacks are recognized directly.
+
 ## 2.3
 
 - Precision page: choose which mod draws the trails, for weapons without an enchantment and for enchanted ones: both, Attack Trails only (Precision's trail is hidden) or Precision only. For example Precision's trails on ordinary weapons and only these on enchanted ones.

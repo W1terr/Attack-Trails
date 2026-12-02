@@ -17,10 +17,20 @@ namespace Attacks
 			kCollisionAdd,     // Collision_Add: a hit window opens
 			kCollisionRemove,  // Collision_Remove / Collision_AttackEnd / Collision_Cancel: it closes
 			kClipEdge,         // a framework's attack clip begins or ends (MCO / BFCO: its attack speed set at the start, recovery)
+			kSoftStart,        // a framework's input or effect event: an attack is coming, but it says nothing about which
 		};
 
 		std::mutex                              lock;  // the queue
 		std::unordered_map<RE::FormID, Signals> queued;
+
+		// per actor: the hands whose swing events came since the last hit, and the hands of that hit (a hit with no
+		// swing event of its own before it is the same weapons striking again)
+		struct Swings
+		{
+			std::uint8_t pending{ 0 };
+			std::uint8_t last{ 0 };
+		};
+		std::unordered_map<RE::FormID, Swings> swings;
 
 		char Lower(char a_c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(a_c))); }
 
@@ -124,12 +134,29 @@ namespace Attacks
 				return Class::kPowerStart;
 			}
 			const auto lower = Lowered(a_tag);
-			if (Has(lower, { "recovery" })) {
-				return Class::kClipEdge;  // MCO_Recovery, BFCO_Recovery...
+			if (Has(lower, { "recovery", "rcovery" })) {
+				return Class::kClipEdge;  // MCO_Recovery, BFCO_DIY_recovery (BFCO's own dual wield clips spell it "Rcovery")
 			}
-			// frameworks name their own: "MCO_PowerAttack...", "BFCO_PowerAttack...", "BFCO_NextIsPowerAttack",
-			// "PowerAttack_Start...", "SCAR_AttackPower...", heavy attacks of For Honor style combat; ends and exits don't
-			// start one
+			// What the NEXT attack may be: BFCO puts "BFCO_NextIsAttackN" and "BFCO_NextIsPowerAttackN" at the very
+			// start of every attack clip, normal ones too (the combo that may follow), so they mark a clip's start and
+			// say nothing about the attack running.
+			if (Has(lower, { "next" }) && Has(lower, { "attack" })) {
+				return Class::kClipEdge;
+			}
+			// BFCO's state variables ("BFCO_IsPowerAttacking", "BFCO_bAttackStartReady") are no events
+			if (StartsWith(lower, "bfco_is") || StartsWith(lower, "bfco_b")) {
+				return Class::kNone;
+			}
+			// BFCO's input events (BFCOAttackstart_0 when the button goes down, _1 when it comes up, even in the middle of
+			// a power attack), its player / NPC attack triggers and its effect event: an attack is coming. The attack
+			// itself shows with the clip's own events (ADTF_Reapply_attackStart / ..._attackPowerStart... on entering
+			// it), so these never restart one.
+			if (StartsWith(lower, "bfco") && Has(lower, { "attackstart", "attacknorstart" })) {
+				return Class::kSoftStart;
+			}
+			// frameworks name their own: "MCO_PowerAttack...", "BFCO_PowerAttack...", "PowerAttack_Start...",
+			// "SCAR_AttackPower...", "ADTF_Reapply_attackPowerStart..." (BFCO's clips), heavy attacks of For Honor style
+			// combat; ends and exits don't start one
 			if (Has(lower, { "powerattack", "power_attack", "attackpower", "attack_power", "pwrattack", "powerstrike", "heavyattack", "heavy_attack" })) {
 				return IsEnding(lower) ? Class::kNone : Class::kPowerStart;
 			}
@@ -159,27 +186,44 @@ namespace Attacks
 					return RE::BSEventNotifyControl::kContinue;
 				}
 				std::scoped_lock guard(lock);
-				auto&            s = queued[a_event->holder->GetFormID()];
+				const auto       id = a_event->holder->GetFormID();
+				auto&            s = queued[id];
+				auto&            sw = swings[id];
 				switch (kind) {
 				case Class::kPowerStart:
 					s.powerStart = true;
 					s.attackStart = true;
+					sw = {};
 					break;
 				case Class::kAttackStart:
 					s.attackStart = true;
+					sw = {};
+					break;
+				case Class::kSoftStart:
+					s.softStart = true;
 					break;
 				case Class::kSwing:
-					s.swing = true;
-					(Same(tag, "weaponLeftSwing") ? s.swingLeft : s.swingRight) = true;
-					break;
+					{
+						const bool left = Same(tag, "weaponLeftSwing");
+						s.swing = true;
+						(left ? s.swingLeft : s.swingRight) = true;
+						sw.pending |= left ? 2 : 1;
+						break;
+					}
 				case Class::kPreHit:
 					s.preHit = true;
 					break;
 				case Class::kHit:
+					// the hit is the weapons' whose swings came before it (BFCO's dual wield clips: weaponSwing, HitFrame,
+					// weaponLeftSwing, HitFrame = the right strikes, then the left)
 					s.hit = true;
+					sw.last = sw.pending ? sw.pending : sw.last;
+					sw.pending = 0;
+					s.hitHands |= sw.last;
 					break;
 				case Class::kStop:
 					s.stop = true;
+					sw = {};
 					break;
 				case Class::kPrecision:
 					s.precision = true;
@@ -208,6 +252,9 @@ namespace Attacks
 					}
 				case Class::kClipEdge:
 					s.clipEdge = true;
+					if (!sw.pending) {
+						sw.last = 0;  // a new clip: its first hit isn't the last clip's weapons again
+					}
 					break;
 				default:
 					break;
@@ -235,6 +282,7 @@ namespace Attacks
 		a_actor->RemoveAnimationGraphEventSink(EventSink::GetSingleton());
 		std::scoped_lock guard(lock);
 		queued.erase(a_actor->GetFormID());
+		swings.erase(a_actor->GetFormID());
 	}
 
 	Signals Take(RE::FormID a_actor)
@@ -253,5 +301,6 @@ namespace Attacks
 	{
 		std::scoped_lock guard(lock);
 		queued.clear();
+		swings.clear();
 	}
 }

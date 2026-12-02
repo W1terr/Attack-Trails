@@ -42,7 +42,9 @@ namespace Trails
 		constexpr float kStrikeShare = 0.45f;   // of a hand's usual strike speed: slower is a wind-up, not a swing
 		constexpr float kFirstStrike = 1500.0f; // the usual strike speed before one was seen
 		constexpr float kLeadShare = 0.5f;      // with a weapon in each hand, the one that strikes is at least twice as fast
-		constexpr float kPairShare = 0.6f;      // both strike when the second is at least this share as fast (attacks naming no hand)
+		constexpr float kPairShare = 0.6f;      // fists: both strike when the second is at least this share as fast (attacks naming no hand)
+		constexpr float kStrikePair = 0.8f;     // a weapon its swing events left out strikes too if it was at least this share as fast
+		constexpr float kPeakShare = 0.55f;     // weapons: a hand strikes only if its swing's fastest moment reaches this share of the other's
 		constexpr float kMinSpeed = 450.0f;     // the least tip speed (units/s, against the body) a swing's trail needs
 
 		// fists: the knuckles strike; a punch travels less and slower than a blade's tip
@@ -102,6 +104,14 @@ namespace Trails
 		float Dot(const Quat& a_a, const Quat& a_b) { return a_a.w * a_b.w + a_a.x * a_b.x + a_a.y * a_b.y + a_a.z * a_b.z; }
 
 		Quat Negated(const Quat& a_q) { return { -a_q.w, -a_q.x, -a_q.y, -a_q.z }; }
+
+		// between two rotations (a_b on a_a's side of the sphere), normalized
+		Quat Nlerp(const Quat& a_a, const Quat& a_b, float a_f)
+		{
+			const Quat  q{ a_a.w + (a_b.w - a_a.w) * a_f, a_a.x + (a_b.x - a_a.x) * a_f, a_a.y + (a_b.y - a_a.y) * a_f, a_a.z + (a_b.z - a_a.z) * a_f };
+			const float n = std::sqrt(Dot(q, q));
+			return n > 1e-6f ? Quat{ q.w / n, q.x / n, q.y / n, q.z / n } : a_b;
+		}
 
 		float Smoothstep(float a_lo, float a_hi, float a_x)
 		{
@@ -269,6 +279,16 @@ namespace Trails
 		int PrecisionChoiceFor(bool a_colored)
 		{
 			return Precision::Found() ? (a_colored ? tuning.precisionEnchanted : tuning.precisionPlain) : Settings::kBothTrails;
+		}
+
+		// an attack's choice: a normal attack (while normal attacks get these trails too) follows the normal attacks'
+		// row, a power attack its weapon's (a_weaponChoice)
+		int PrecisionChoiceFor(int a_weaponChoice, bool a_power)
+		{
+			if (!Precision::Found()) {
+				return Settings::kBothTrails;
+			}
+			return !a_power && tuning.normalAttacks ? tuning.precisionNormal : a_weaponChoice;
 		}
 
 		Vec Mix(const std::array<float, 3>& a_color, float a_white)
@@ -508,6 +528,9 @@ namespace Trails
 			Vec           pos;  // the hand's weapon node, against the skeleton root
 			Quat          rot;
 			float         scale;
+			Vec           rootPos;    // where the skeleton root was in the world then: the body turns and moves during
+			Quat          rootRot;    // an attack, and a swing laid later (traced back from its hit) must stay where it
+			float         rootScale;  // was swung
 			float         speed;  // of the weapon's farthest point, units/s
 			std::uint32_t attack;  // the attack it was taken in, 0 = none
 			bool          window;  // inside a swing window
@@ -534,6 +557,7 @@ namespace Trails
 			bool                  unique{ false };     // a daedric artifact or a weapon made with its own enchantment
 			int                   rule{ -1 };          // its entry in the weapon list
 			bool                  trailOn{ true };     // the settings let it leave trails
+			int                   precision{ Settings::kBothTrails };  // the Precision page's choice for its weapon (power attacks)
 			std::array<float, 3>  color{ 1.0f, 1.0f, 1.0f };
 			Tint                  tint;
 			std::uint32_t         tuned{ 0 };  // the settings revision the look was worked out with
@@ -583,6 +607,7 @@ namespace Trails
 			float         noneFor{ 0.0f };
 			bool          sawWindow{ false };  // it sent swing / hit events
 			float         windowUntil{ -1.0f };
+			std::uint8_t  windowHands{ 3 };    // the weapons the open window is for (a hit names the weapons that struck)
 			bool          precision{ false };  // the attack's animation times its hits with Precision annotations
 			std::uint8_t  windowParts{ 0 };    // the parts its open Precision hit windows are on
 			float         swingAt{ -1.0f };    // when, while its hit hasn't come (-1: no swing waiting)
@@ -607,6 +632,7 @@ namespace Trails
 				bool          power{ false };
 				std::uint8_t  hands{ 3 };
 				bool          named{ false };  // the hands come from the attack data's name (else from swing events or a guess)
+				std::array<float, 2> peak{};   // each hand's fastest moment in the attack's swing windows (right, left)
 			};
 			std::array<Past, 8> past{};
 			std::size_t         pastNext{ 0 };
@@ -657,8 +683,15 @@ namespace Trails
 			}
 			auto& p = a_t.past[a_t.pastNext];
 			a_t.pastNext = (a_t.pastNext + 1) % a_t.past.size();
-			p = { a_t.attack, false, 3, false };
+			p = { a_t.attack, false, 3, false, {} };
 			return p;
+		}
+
+		// whether a hand's weapon struck in an attack: its fastest moment in the swing windows keeps up with the other
+		// hand's. Swinging one weapon turns the body, and the other one swings along, only much slower.
+		bool KeepsUp(const Tracked::Past& a_p, bool a_left)
+		{
+			return a_p.peak[a_left ? 1 : 0] >= a_p.peak[a_left ? 0 : 1] * kPeakShare;
 		}
 
 		void ReleaseHand(Hand& a_h, bool a_clearHistory)
@@ -1029,8 +1062,11 @@ namespace Trails
 			}
 			const auto v = LookAt(a_h.looked, a_h.element, a_h.unique, a_h.tint);
 			a_h.trailOn = tuning.enabled && v.on;  // weapons, fists and arrows each have their own switch
-			if (PrecisionChoiceFor(Colored(a_h.element, v.rule)) == Settings::kPrecisionTrails) {
-				a_h.trailOn = false;  // Precision draws this one (it has no trails for fists and arrows)
+			// Precision draws this one's power attacks (it has no trails for fists and arrows), and its normal ones too
+			// unless they're set apart
+			a_h.precision = PrecisionChoiceFor(Colored(a_h.element, v.rule));
+			if (a_h.precision == Settings::kPrecisionTrails && PrecisionChoiceFor(a_h.precision, false) == Settings::kPrecisionTrails) {
+				a_h.trailOn = false;
 			}
 			a_h.color = v.color;
 			a_h.rule = v.rule;
@@ -1558,6 +1594,7 @@ namespace Trails
 				}
 			}
 			a_t.windowUntil = a_set ? now + a_until : std::max(a_t.windowUntil, now + a_until);
+			a_t.windowHands = 3;
 		}
 
 		Vec TipOf(const Hand& a_h, const Sample& a_s) { return a_s.pos + Rotate(a_s.rot, a_h.axis * (a_h.reach * a_s.scale)); }
@@ -1603,24 +1640,53 @@ namespace Trails
 			return start;
 		}
 
-		// the strike's samples of every hand show, and the window stays open a little after the hit
-		void MarkStrike(Tracked& a_t, RE::Actor* a_actor, float a_anchor, const char* a_why)
+		// The strike's samples show, and the window stays open a little after the hit. a_hands: the weapons whose swing
+		// events came before the hit (0: none said, both). A weapon left out still strikes if it moved about as fast as
+		// the one named (a two-weapon swing annotated with one swing event); fists strike whatever the events said.
+		void MarkStrike(Tracked& a_t, RE::Actor* a_actor, float a_anchor, const char* a_why, std::uint8_t a_hands)
 		{
 			const float speed = AttackSpeed(a_actor);
 			a_t.sawWindow = true;
 			a_t.sawHit = true;
 			a_t.swingAt = -1.0f;
-			for (auto& h : a_t.hands) {
-				const float from = StrikeFrom(a_t, h, a_anchor, kMaxStrike / speed);
+			std::uint8_t hands = a_hands ? a_hands : 3;
+			if (a_t.hands[0].fist || a_t.hands[1].fist || a_t.nameHands == 3) {
+				hands = 3;  // fists (their events and names are only hints), attacks named for both weapons
+			}
+			std::array<float, 2> from{};
+			std::array<float, 2> peak{};
+			for (std::size_t i = 0; i < 2; ++i) {
+				const auto& h = a_t.hands[i];
+				from[i] = StrikeFrom(a_t, h, a_anchor, kMaxStrike / speed);
+				for (const auto& smp : h.history) {
+					if (smp.attack == a_t.attack && smp.time >= from[i] && smp.time <= a_anchor) {
+						peak[i] = std::max(peak[i], smp.speed);
+					}
+				}
+			}
+			for (std::size_t i = 0; i < 2; ++i) {
+				const std::uint8_t part = i ? 2 : 1;
+				if (!(hands & part) && (hands & (3 - part)) && peak[i] >= peak[1 - i] * kStrikePair) {
+					hands |= part;
+				}
+			}
+			for (std::size_t i = 0; i < 2; ++i) {
+				auto&              h = a_t.hands[i];
+				const std::uint8_t part = i ? 2 : 1;
+				if (!(hands & part)) {
+					continue;
+				}
 				for (auto& smp : h.history) {
-					if (smp.attack == a_t.attack && smp.time >= from && smp.time <= a_anchor) {
+					if (smp.attack == a_t.attack && smp.time >= from[i] && smp.time <= a_anchor) {
 						smp.window = true;
 					}
 				}
 				if (Debug() && !h.history.empty()) {
-					logs::info("{:08X} {} hand: strike from {:.2f} s before the {}", a_t.formID, h.left ? "left" : "right", a_anchor - from, a_why);
+					logs::info("{:08X} {} hand: strike from {:.2f} s before the {}", a_t.formID, h.left ? "left" : "right", a_anchor - from[i], a_why);
 				}
 			}
+			// the follow-through goes on live for the weapons that struck
+			a_t.windowHands = static_cast<std::uint8_t>((now < a_t.windowUntil ? a_t.windowHands : 0) | hands);
 			a_t.windowUntil = std::max(a_t.windowUntil, a_anchor + kFollowThrough / speed);
 		}
 
@@ -1657,21 +1723,27 @@ namespace Trails
 			if (!a_t.attack) {
 				return;
 			}
-			// what the swing's fastest moment tells about this hand's usual strike speed
-			for (auto& h : a_t.hands) {
-				float peak = 0.0f;
-				for (const auto& s : h.history) {
+			// what the swing's fastest moment tells about this hand's usual strike speed (only a hand that struck: the
+			// other weapon swinging along slowly would teach it to trail at that speed)
+			std::array<float, 2> peaks{};
+			for (std::size_t i = 0; i < 2; ++i) {
+				for (const auto& s : a_t.hands[i].history) {
 					if (s.attack == a_t.attack && s.window && s.lead) {
-						peak = std::max(peak, s.speed);
+						peaks[i] = std::max(peaks[i], s.speed);
 					}
 				}
-				if (peak > h.minSpeed) {
-					h.strikeSpeed += (peak - h.strikeSpeed) * 0.35f;
+			}
+			for (std::size_t i = 0; i < 2; ++i) {
+				auto& h = a_t.hands[i];
+				if (peaks[i] > h.minSpeed && peaks[i] >= peaks[1 - i] * kPeakShare) {
+					h.strikeSpeed += (peaks[i] - h.strikeSpeed) * 0.35f;
 				}
 			}
 			if (Debug()) {
-				logs::info("{:08X}: attack {} ended ({}, {:.2f} s), usual strike speed right {:.0f} left {:.0f}", a_t.formID, a_t.attack, a_why,
-					now - a_t.startedAt, a_t.hands[0].strikeSpeed, a_t.hands[1].strikeSpeed);
+				const auto past = PastOf(a_t, a_t.attack);
+				logs::info("{:08X}: attack {} ended ({}, {:.2f} s), swing peaks right {:.0f} left {:.0f}, usual strike speed right {:.0f} left {:.0f}",
+					a_t.formID, a_t.attack, a_why, now - a_t.startedAt, past ? past->peak[0] : 0.0f, past ? past->peak[1] : 0.0f,
+					a_t.hands[0].strikeSpeed, a_t.hands[1].strikeSpeed);
 			}
 			a_t.attack = 0;
 			a_t.power = false;
@@ -1721,6 +1793,20 @@ namespace Trails
 			return name;
 		}
 
+		// BFCO plays its power attacks in state machines of their own, active while one runs, and keeps that in graph
+		// variables (false without BFCO: the variables don't exist)
+		bool BfcoPowerAttacking(RE::Actor* a_actor)
+		{
+			static const RE::BSFixedString power{ "BFCO_IsPowerAttacking" };
+			static const RE::BSFixedString numbered{ "BFCO_IsNumPowerAttacking" };
+			bool value = false;
+			if (a_actor->GetGraphVariableBool(power, value) && value) {
+				return true;
+			}
+			value = false;
+			return a_actor->GetGraphVariableBool(numbered, value) && value;
+		}
+
 		void UpdateAttack(Tracked& a_t, RE::Actor* a_actor, float a_dt, bool a_drawn)
 		{
 			const auto signals = Attacks::Take(a_t.formID);
@@ -1766,6 +1852,7 @@ namespace Trails
 				a_t.sawWindow = false;
 				a_t.precision = false;
 				a_t.windowParts = 0;
+				a_t.windowHands = 3;
 				a_t.swingAt = -1.0f;
 				a_t.sawHit = false;
 				a_t.nameHands = 0;
@@ -1790,12 +1877,12 @@ namespace Trails
 				}
 			}
 			const bool next = a_t.attack && now - a_t.startedAt > 0.12f && (signals.attackStart || drawStarted || (dataChanged && !otherHand));
-			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart) : next);
+			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart || signals.softStart) : next);
 			if (begin) {
 				if (a_t.attack) {
 					EndAttack(a_t, "the next attack began");
 				}
-				start(signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : "attack state",
+				start(signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : signals.softStart ? "framework start event" : "attack state",
 					dataChanged ? previousData : data);
 			}
 			if (signals.powerStart) {
@@ -1840,6 +1927,8 @@ namespace Trails
 				MarkPower(a_t, "animation event");
 			} else if (melee && dataPower && dataFresh) {
 				MarkPower(a_t, "attack data");
+			} else if (!a_t.power && now - a_t.startedAt > 0.1f && BfcoPowerAttacking(a_actor)) {
+				MarkPower(a_t, "BFCO's power attack state");
 			}
 			if (melee) {
 				a_t.stateSeen = true;
@@ -1900,10 +1989,10 @@ namespace Trails
 				a_t.swingAt = now;
 			}
 			if (signals.hit) {
-				MarkStrike(a_t, a_actor, now, "hit");
+				MarkStrike(a_t, a_actor, now, "hit", signals.hitHands);
 			} else if (a_t.swingAt >= 0.0f && now - a_t.swingAt > SwingWindow(a_t, a_actor) + 0.05f) {
 				// a swing whose hit event never came (some custom animations): the strike is the fastest moment
-				MarkStrike(a_t, a_actor, FastestSince(a_t, a_t.swingAt), "fastest moment (no hit event)");
+				MarkStrike(a_t, a_actor, FastestSince(a_t, a_t.swingAt), "fastest moment (no hit event)", a_t.eventHands);
 			}
 		}
 
@@ -2089,8 +2178,11 @@ namespace Trails
 			s.pos = rel.translate;
 			s.rot = FromMatrix(rel.rotate);
 			s.scale = rel.scale;
+			s.rootPos = a_t.root->world.translate;
+			s.rootRot = FromMatrix(a_t.root->world.rotate);
+			s.rootScale = a_t.root->world.scale;
 			s.attack = a_t.attack;
-			s.window = now < a_t.windowUntil;
+			s.window = now < a_t.windowUntil && (a_t.precision || (a_t.windowHands & (a_h.left ? 2 : 1)));
 			s.parts = s.window && a_t.precision ? a_t.windowParts : 0;
 			s.lead = true;
 			s.strong = true;
@@ -2140,12 +2232,41 @@ namespace Trails
 			ls.strong = ls.speed >= rs.speed * kPairShare;
 		}
 
+		// each hand's fastest moment in the swing windows of the attacks still in its history (the strike traced back
+		// from a hit is marked all at once, and a chain's next swing may take samples over: worked out again each frame)
+		void UpdatePeaks(Tracked& a_t)
+		{
+			for (auto& p : a_t.past) {
+				p.peak = {};
+			}
+			for (std::size_t i = 0; i < 2; ++i) {
+				Tracked::Past* past = nullptr;
+				std::uint32_t  of = 0;
+				for (const auto& s : a_t.hands[i].history) {
+					if (!s.window || !s.attack) {
+						continue;
+					}
+					if (s.attack != of) {
+						of = s.attack;
+						const auto it = std::ranges::find(a_t.past, of, &Tracked::Past::attack);
+						past = it != a_t.past.end() ? &*it : nullptr;
+					}
+					if (past) {
+						past->peak[i] = std::max(past->peak[i], s.speed);
+					}
+				}
+			}
+		}
+
 		// how much a sample's moment of the swing shows (0..1)
 		float Weight(const Tracked& a_t, const Hand& a_h, const Sample& a_s)
 		{
 			// VR: the player swings the controllers, no attack animation tells a swing: a fast enough swing is one, each
 			// hand on its own
 			if (a_t.vr && tuning.vrSwings) {
+				if (!a_h.fist && a_h.precision == Settings::kPrecisionTrails) {
+					return 0.0f;  // VR swings are no attacks: the weapon's choice
+				}
 				const float threshold = tuning.vrSwingSpeed * (a_h.fist ? 0.6f : 1.0f);
 				return Smoothstep(threshold * 0.6f, threshold, a_s.speed);
 			}
@@ -2164,12 +2285,22 @@ namespace Trails
 			if (!past || !(tuning.normalAttacks || past->power)) {
 				return 0.0f;
 			}
+			if (!a_h.fist && PrecisionChoiceFor(a_h.precision, past->power) == Settings::kPrecisionTrails) {
+				return 0.0f;  // Precision draws this attack's trail
+			}
 			// without a Precision window naming it: the hands the attack names strike; unnamed (combat frameworks name
-			// their attacks their own way), the hand of the swing events strikes, and the other one too when it keeps up
-			// with it (a swing with both weapons). Fists take names only as a hint (power punches are named "RightHand"
-			// whichever hand throws them): the other fist strikes too when it keeps up.
-			if (!a_s.parts && !(past->hands & part) && ((past->named && !a_h.fist) || !a_s.strong)) {
-				return 0.0f;
+			// their attacks their own way), the hand of the swing events strikes, and the other one too when its swing
+			// keeps up with it (a swing with both weapons). A weapon whose swing stays much slower than the other's only
+			// swung along with the body, whatever the swing events said. Fists take names only as a hint (power punches
+			// are named "RightHand" whichever hand throws them): the other fist strikes too when it keeps up.
+			if (!a_s.parts) {
+				if (a_h.fist) {
+					if (!(past->hands & part) && !a_s.strong) {
+						return 0.0f;
+					}
+				} else if (past->named ? !(past->hands & part) : !KeepsUp(*past, a_h.left)) {
+					return 0.0f;  // named: only the hands named; unnamed: only a weapon whose swing keeps up
+				}
 			}
 			const float threshold = std::max(a_h.minSpeed, a_h.strikeSpeed * kStrikeShare);
 			float       w = threshold > 0.0f ? Smoothstep(threshold * 0.6f, threshold, a_s.speed) : 1.0f;
@@ -2395,7 +2526,26 @@ namespace Trails
 			return best;
 		}
 
-		void Lay(Tracked& a_t, Hand& a_h, const RE::NiTransform& a_root)
+		// where the skeleton root was during a stretch: between its two samples' places
+		struct RootPath
+		{
+			const Sample& a;
+			const Sample& b;
+			Quat          qb;
+
+			RootPath(const Sample& a_a, const Sample& a_b) :
+				a(a_a), b(a_b), qb(Dot(a_a.rootRot, a_b.rootRot) < 0.0f ? Negated(a_b.rootRot) : a_b.rootRot) {}
+
+			Quat  RotAt(float a_f) const { return Nlerp(a.rootRot, qb, a_f); }
+			float ScaleAt(float a_f) const { return a.rootScale + (b.rootScale - a.rootScale) * a_f; }
+
+			// a point against the root, at a share of the stretch, in the world
+			Vec Point(const Vec& a_p, float a_f) const { return Lerp(a.rootPos, b.rootPos, a_f) + Rotate(RotAt(a_f), a_p) * ScaleAt(a_f); }
+			// a direction / velocity against the root, in the world
+			Vec Direction(const Vec& a_v, float a_f) const { return Rotate(RotAt(a_f), a_v) * ScaleAt(a_f); }
+		};
+
+		void Lay(Tracked& a_t, Hand& a_h)
 		{
 			auto&       hist = a_h.history;
 			const float amount = tuning.sparkAmount * (a_h.fist ? kFistDensity : 1.0f);
@@ -2423,23 +2573,23 @@ namespace Trails
 				}
 				const Vec edge = a_h.edges.empty() ? a_h.axis * a_h.reach : a_h.edges[std::min(a_h.edge, a_h.edges.size() - 1)];
 
-				const auto world = [&](const Vec& a_p) { return a_root * a_p; };
-				const auto worldVel = [&](const Vec& a_v) { return (a_root.rotate * a_v) * a_root.scale; };
-				const Vec   out = Normalized(a_root.rotate * Rotate(b.rot, Normalized(edge, a_h.axis)), { 0.0f, 0.0f, 1.0f });  // hand to edge, world
-				const float travel = stretch.At(edge, 0.0f).GetDistance(stretch.At(edge, 1.0f)) * a_root.scale;
+				// the body's place at each moment of the stretch, not now's: it may have turned or moved since
+				const RootPath root(a, b);
+				const Vec      out = Normalized(root.Direction(Rotate(b.rot, Normalized(edge, a_h.axis)), 1.0f), { 0.0f, 0.0f, 1.0f });  // hand to edge, world
+				const float    travel = root.Point(stretch.At(edge, 0.0f), 0.0f).GetDistance(root.Point(stretch.At(edge, 1.0f), 1.0f));
 
 				// the thin line along the leading edge
 				const auto drawRoot = DrawRoot(a_t);
 				if (tuning.line) {
 					if (auto* line = LineFor(drawRoot, a_h, b.attack, a.time)) {
 						if (line->points.empty()) {
-							AddLinePoint(*line, world(stretch.At(edge, 0.0f)), a.time, w);
+							AddLinePoint(*line, root.Point(stretch.At(edge, 0.0f), 0.0f), a.time, w);
 						}
 						// a point every few units of the edge's path (fast parts of the swing get as many as slow ones)
 						const int steps = std::clamp(static_cast<int>(std::ceil(travel / kLineStep)), 2, 24);
 						for (int k = 1; k <= steps; ++k) {
 							const float f = static_cast<float>(k) / static_cast<float>(steps);
-							AddLinePoint(*line, world(stretch.At(edge, f)), stretch.TimeAt(f), w);
+							AddLinePoint(*line, root.Point(stretch.At(edge, f), f), stretch.TimeAt(f), w);
 						}
 					}
 				}
@@ -2470,8 +2620,8 @@ namespace Trails
 						return nullptr;
 					}
 					const float f = Random(0.0f, 1.0f);
-					sp->pos = world(stretch.At(a_point, f));
-					sp->vel = worldVel(stretch.VelocityAt(a_point, f));  // the weapon's, for now
+					sp->pos = root.Point(stretch.At(a_point, f), f);
+					sp->vel = root.Direction(stretch.VelocityAt(a_point, f), f);  // the weapon's, for now
 					sp->dir = Normalized(sp->vel, out);
 					sp->age = -(now - stretch.TimeAt(f));               // how long ago it was laid, to catch up below
 					return sp;
@@ -2729,7 +2879,7 @@ namespace Trails
 			}
 			StepParticles(a_h, a_dt);
 			if (a_h.bladeOk && !a_h.head.empty() && a_h.trailOn && a_h.history.size() >= 3) {
-				Lay(a_t, a_h, a_t.root->world);  // the samples are against the skeleton root
+				Lay(a_t, a_h);
 			}
 			DrawParticles(a_h, DrawRoot(a_t)->world);
 		}
@@ -2850,6 +3000,7 @@ namespace Trails
 				SampleHand(a_t, h, actor, drawn);
 			}
 			CompareHands(a_t);
+			UpdatePeaks(a_t);
 			for (auto& h : a_t.hands) {
 				UpdateHand(a_t, h, a_dt);
 			}
@@ -3305,12 +3456,33 @@ namespace Trails
 			return Colored(ElementOf(a_actor, weapon, EnchantmentOf(a_actor, a_left, weapon)), rule);
 		}
 
+		// whether the actor's attack running is a power attack: what was worked out for a watched actor, else the game's
+		// attack data
+		bool PowerAttacking(RE::Actor* a_actor)
+		{
+			for (const auto& t : tracked) {
+				if (t->formID == a_actor->GetFormID()) {
+					return t->attack && t->power;
+				}
+			}
+			const auto state = a_actor->AsActorState()->GetAttackState();
+			if (state < RE::ATTACK_STATE_ENUM::kDraw || state > RE::ATTACK_STATE_ENUM::kFollowThrough) {
+				return false;
+			}
+			const auto process = a_actor->GetActorRuntimeData().currentProcess;
+			const auto data = process && process->high ? process->high->attackData.get() : nullptr;
+			return data && data->data.flags.all(RE::AttackData::AttackFlag::kPowerAttack);
+		}
+
+		// Precision makes its trail when the swing's hit window opens, in the animation update; its attack's events are
+		// read before this (Frame runs it last), so whether the attack is a power attack is known
 		void WatchPrecision(float a_dt)
 		{
 			if (!Precision::Found()) {
 				return;
 			}
-			const bool anyOwn = tuning.precisionPlain == Settings::kOwnTrails || tuning.precisionEnchanted == Settings::kOwnTrails;
+			const bool anyOwn = tuning.precisionPlain == Settings::kOwnTrails || tuning.precisionEnchanted == Settings::kOwnTrails ||
+			                    (tuning.normalAttacks && tuning.precisionNormal == Settings::kOwnTrails);
 			Precision::SetHideAtOnce(anyOwn);
 			for (auto& s : Precision::Take()) {
 				const std::string_view name = s.node->name.c_str();
@@ -3319,7 +3491,7 @@ namespace Trails
 				RE::Actor*             actor = nullptr;
 				if (anyOwn && (left || name == "WEAPON"sv)) {
 					actor = OwnerOf(s.node.get());
-					hide = actor && PrecisionChoiceFor(WeaponColored(actor, left)) == Settings::kOwnTrails;
+					hide = actor && PrecisionChoiceFor(PrecisionChoiceFor(WeaponColored(actor, left)), PowerAttacking(actor)) == Settings::kOwnTrails;
 				}
 				if (Debug()) {
 					logs::info("Precision trail on {} of {:08X}: {}", name, actor ? actor->GetFormID() : 0, hide ? "hidden" : "shown");
@@ -3404,9 +3576,9 @@ namespace Trails
 	{
 		RefreshTuning();
 		const float dt = std::clamp(a_delta, 0.0f, 0.25f);
-		WatchPrecision(dt);  // even with every trail of this mod off: Precision's may be hidden
-		const auto player = RE::PlayerCharacter::GetSingleton();
+		const auto  player = RE::PlayerCharacter::GetSingleton();
 		if (!modelsLoaded || !player) {
+			WatchPrecision(dt);  // even with every trail of this mod off: Precision's may be hidden
 			return;
 		}
 		now += dt;
@@ -3414,6 +3586,7 @@ namespace Trails
 			if (!tracked.empty()) {
 				Reset();
 			}
+			WatchPrecision(dt);
 			WriteStatus();
 			return;
 		}
@@ -3433,6 +3606,7 @@ namespace Trails
 			FindArrows();
 		}
 		UpdateArrows(dt);
+		WatchPrecision(dt);  // after the attacks were updated: it asks whether they are power attacks
 		statusIn -= dt;
 		if (statusIn <= 0.0f) {
 			statusIn = 0.25f;

@@ -107,6 +107,7 @@ namespace Settings
 	};
 
 	// Precision (by Ershin) draws trails of its own on weapon swings: which mod draws them, for two kinds of weapons
+	// and for normal attacks
 	enum PrecisionChoice : int
 	{
 		kBothTrails,       // both mods' trails
@@ -155,6 +156,7 @@ namespace Settings
 		// listed weapons with a color of their own count as enchanted)
 		int precisionPlain{ kBothTrails };
 		int precisionEnchanted{ kBothTrails };
+		int precisionNormal{ kBothTrails };  // normal (not power) attacks, while they get these trails too (normalAttacks)
 
 		// VR: your swings are your own motion (no attack animations): a fast enough swing leaves a trail
 		bool  vrSwings{ true };

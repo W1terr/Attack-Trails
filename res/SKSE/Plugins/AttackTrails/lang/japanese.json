@@ -145,5 +145,10 @@
 	"Precision's trail": "Precision の軌跡",
 	"Both": "両方",
 	"Attack Trails only": "Attack Trails のみ",
-	"Precision only": "Precision のみ"
+	"Precision only": "Precision のみ",
+	"Normal attacks": "通常攻撃",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "すべての武器の通常攻撃（パワーアタック以外）はこの行に従い、上の2行はパワーアタック用になります。「通常攻撃も」がオンのときのみ（設定ページ）。",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "「通常攻撃も」はオフです（設定ページ）：通常攻撃は上の行に従い、このMODは軌跡を残しません。",
+	"power attacks:": "パワーアタック：",
+	"normal attacks:": "通常攻撃："
 }

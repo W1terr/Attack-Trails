@@ -145,5 +145,10 @@
 	"Precision's trail": "estela de Precision",
 	"Both": "Ambas",
 	"Attack Trails only": "Solo Attack Trails",
-	"Precision only": "Solo Precision"
+	"Precision only": "Solo Precision",
+	"Normal attacks": "Ataques normales",
+	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Los ataques normales (no poderosos) de todas las armas siguen esta fila, y las dos filas de arriba son para los ataques poderosos. Solo con «También ataques normales» activado (página Ajustes).",
+	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«También ataques normales» está desactivado (página Ajustes): los ataques normales siguen las filas de arriba y este mod no deja estela en ellos.",
+	"power attacks:": "ataques poderosos:",
+	"normal attacks:": "ataques normales:"
 }

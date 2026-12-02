@@ -48,7 +48,8 @@ namespace Settings
 			if (it == a_root.end() || !it->is_object()) {
 				return;
 			}
-			for (const auto& [key, value] : { std::pair{ "plain", &a_values.precisionPlain }, std::pair{ "enchanted", &a_values.precisionEnchanted } }) {
+			for (const auto& [key, value] : { std::pair{ "plain", &a_values.precisionPlain }, std::pair{ "enchanted", &a_values.precisionEnchanted },
+					 std::pair{ "normal", &a_values.precisionNormal } }) {
 				if (const auto entry = it->find(key); entry != it->end() && entry->is_string()) {
 					const auto found = std::ranges::find(kPrecisionKeys, entry->get<std::string>());
 					*value = found != kPrecisionKeys.end() ? static_cast<int>(found - kPrecisionKeys.begin()) : kBothTrails;
@@ -141,6 +142,7 @@ namespace Settings
 			a_values.weaponFilter = std::clamp(a_values.weaponFilter, 0, kWeaponFilters - 1);
 			a_values.precisionPlain = std::clamp(a_values.precisionPlain, 0, kPrecisionChoices - 1);
 			a_values.precisionEnchanted = std::clamp(a_values.precisionEnchanted, 0, kPrecisionChoices - 1);
+			a_values.precisionNormal = std::clamp(a_values.precisionNormal, 0, kPrecisionChoices - 1);
 			for (auto& rule : a_values.weapons) {
 				for (auto& c : rule.color) {
 					c = std::clamp(c, 0.0f, 1.0f);
@@ -265,7 +267,8 @@ namespace Settings
 			{ "arrows", values.arrows },
 			{ "arrowHold", values.arrowHold },
 			{ "precision", { { "plain", kPrecisionKeys[static_cast<std::size_t>(values.precisionPlain)] },
-							   { "enchanted", kPrecisionKeys[static_cast<std::size_t>(values.precisionEnchanted)] } } },
+							   { "enchanted", kPrecisionKeys[static_cast<std::size_t>(values.precisionEnchanted)] },
+							   { "normal", kPrecisionKeys[static_cast<std::size_t>(values.precisionNormal)] } } },
 			{ "vrSwings", values.vrSwings },
 			{ "vrSwingSpeed", values.vrSwingSpeed },
 			{ "colors", colors },
