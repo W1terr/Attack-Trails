@@ -1,6 +1,6 @@
 #pragma once
 
-// Texts in the languages Skyrim ships with. English is built in (the English texts are the keys), the others come from
+// Texts in the languages Skyrim ships with, plus Simplified Chinese, Ukrainian, Korean and Portuguese (Brazil). English is built in (the English texts are the keys), the others come from
 // Data\SKSE\Plugins\AttackTrails\lang\<language>.json. "auto" follows the game's sLanguage.
 // T() returns pointers into the loaded table: switch languages only where the texts are drawn (the menu thread).
 namespace Lang

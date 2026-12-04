@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LANG_DIR = ROOT / "res" / "SKSE" / "Plugins" / "AttackTrails" / "lang"
-LANGUAGES = ["french", "german", "italian", "spanish", "polish", "russian", "japanese", "chinese", "simplified_chinese"]
+LANGUAGES = ["french", "german", "italian", "spanish", "polish", "russian", "japanese", "chinese", "simplified_chinese",
+             "ukrainian", "korean", "portuguese"]
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
 # literals in Menu.cpp that are not shown text

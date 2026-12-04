@@ -4,6 +4,7 @@
 
 - The Precision page is now "Other mods" (Precision's rows are unchanged).
 - Ashes of War (Additional Attack): its weapon arts leave trails like power attacks. A new row on the Other mods page chooses whose trails they show: both, Attack Trails only or Precision only.
+- New languages: Ukrainian, Korean and Portuguese (Brazil).
 
 ## 2.4
 
