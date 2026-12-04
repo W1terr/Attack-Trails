@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision は武器を振ると独自の軌跡を描きます。付呪なしの武器と付呪された武器のそれぞれで、どちらの MOD が描くかを選んでください：もう一方の MOD の軌跡は表示されません。拳と矢にはこの MOD の軌跡しかありません。",
 	"Precision is not loaded: these choices do nothing.": "Precision が読み込まれていません：この選択は効果がありません。",
-	"Which trails": "どの軌跡",
 	"Weapons without enchantment": "付呪なしの武器",
 	"Enchanted weapons": "付呪された武器",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "召喚武器と幽霊の武器は付呪ありとして扱われます。独自の色を持つ武器リストの武器も同様です。",
@@ -149,6 +148,14 @@
 	"Normal attacks": "通常攻撃",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "すべての武器の通常攻撃（パワーアタック以外）はこの行に従い、上の2行はパワーアタック用になります。「通常攻撃も」がオンのときのみ（設定ページ）。",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "「通常攻撃も」はオフです（設定ページ）：通常攻撃は上の行に従い、このMODは軌跡を残しません。",
+	"Other mods": "他のMOD",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Ashes of War の戦技（Additional Attack で発動）は、「通常攻撃も」がオフでもパワーアタックと同じく軌跡を残します。Precision もその多くに独自の軌跡を描きます：どちらの MOD が描くかを選んでください。",
+	"Ashes of War found": "Ashes of War が見つかりました",
+	"Additional Attack found": "Additional Attack が見つかりました",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War（Additional Attack）が読み込まれていません：この選択は効果がありません。",
+	"Weapon arts": "戦技",
+	"Without Precision only Attack Trails' trails show on them.": "Precision がない場合は Attack Trails の軌跡だけが表示されます。",
 	"power attacks:": "パワーアタック：",
 	"normal attacks:": "通常攻撃："
 }

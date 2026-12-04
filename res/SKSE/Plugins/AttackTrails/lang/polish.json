@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision rysuje własne smugi przy zamachach bronią. Wybierz, który mod je rysuje, dla broni bez zaklęcia i dla zaklętej: smuga drugiego moda zostaje pominięta. Pięści i strzały mają tylko te smugi.",
 	"Precision is not loaded: these choices do nothing.": "Precision nie jest wczytany: te wybory nic nie zmieniają.",
-	"Which trails": "Które smugi",
 	"Weapons without enchantment": "Broń bez zaklęcia",
 	"Enchanted weapons": "Broń zaklęta",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Przywołana i widmowa broń liczy się jako zaklęta, podobnie jak bronie z listy broni z własnym kolorem.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Zwykłe ataki",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Zwykłe (nie potężne) ataki każdej broni stosują się do tego wiersza, a dwa wiersze wyżej dotyczą ataków potężnych. Tylko gdy „Także zwykłe ataki” jest włączone (strona Ustawienia).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "„Także zwykłe ataki” jest wyłączone (strona Ustawienia): zwykłe ataki stosują się do wierszy wyżej, a ten mod nie zostawia na nich smug.",
+	"Other mods": "Inne mody",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Techniki broni z Ashes of War (wykonywane przez Additional Attack) zostawiają smugi jak ataki potężne, także przy wyłączonych „Także zwykłe ataki”. Precision rysuje przy większości własne smugi: wybierz, który mod je rysuje.",
+	"Ashes of War found": "Znaleziono Ashes of War",
+	"Additional Attack found": "Znaleziono Additional Attack",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) nie jest wczytany: ten wybór nic nie zmienia.",
+	"Weapon arts": "Techniki broni",
+	"Without Precision only Attack Trails' trails show on them.": "Bez Precision pojawiają się na nich tylko smugi Attack Trails.",
 	"power attacks:": "ataki potężne:",
 	"normal attacks:": "zwykłe ataki:"
 }

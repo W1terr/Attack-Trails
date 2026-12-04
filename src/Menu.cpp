@@ -75,7 +75,7 @@ namespace Menu
 		void __stdcall RenderSettings();
 		void __stdcall RenderColors();
 		void __stdcall RenderWeapons();
-		void __stdcall RenderPrecision();
+		void __stdcall RenderOtherMods();
 
 		struct Page
 		{
@@ -87,7 +87,7 @@ namespace Menu
 			Page{ "Settings", RenderSettings, {} },
 			Page{ "Colors", RenderColors, {} },
 			Page{ "Weapons", RenderWeapons, {} },
-			Page{ "Precision", RenderPrecision, {} },
+			Page{ "Other mods", RenderOtherMods, {} },
 		};
 
 		// exported by SKSE Menu Framework 3.8+, not in its header: renames a page at runtime
@@ -776,17 +776,48 @@ namespace Menu
 			SaveIfDue();
 		}
 
-		void __stdcall RenderPrecision()
+		bool PluginLoaded(std::string_view a_name)
+		{
+			const auto data = RE::TESDataHandler::GetSingleton();
+			return data && (data->LookupLoadedModByName(a_name) || data->LookupLoadedLightModByName(a_name));
+		}
+
+		void RenderAshesOfWar(Settings::Values& a_s)
+		{
+			Heading("Ashes of War");
+			TextWrapped("%s", T("Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them."));
+			if (PluginLoaded("Ashes of War Additional Attack v Items.esp")) {
+				TextColored(kGood, "%s", T("Ashes of War found"));
+			} else if (PluginLoaded("Additional Attack By Loop.esp")) {
+				TextColored(kGood, "%s", T("Additional Attack found"));
+			} else {
+				TextColored(kWarn, "%s", T("Ashes of War (Additional Attack) is not loaded: this choice does nothing."));
+			}
+			Text("%s", T("Weapon arts"));
+			Indent();
+			for (int c = 0; c < Settings::kPrecisionChoices; ++c) {
+				if (c > 0) {
+					SameLine();
+				}
+				Changed(RadioButton(Id(Settings::kPrecisionChoiceNames[c], "Weapon arts").c_str(), &a_s.precisionAshes, c));
+			}
+			Unindent();
+			if (!Precision::Found()) {
+				TextColored(kDim, "%s", T("Without Precision only Attack Trails' trails show on them."));
+			}
+		}
+
+		void __stdcall RenderOtherMods()
 		{
 			std::scoped_lock guard(Settings::Lock());
 			auto&            s = Settings::Get();
 
+			Heading("Precision");
 			TextWrapped("%s", T("Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails."));
 			if (!Precision::Found()) {
 				TextColored(kWarn, "%s", T("Precision is not loaded: these choices do nothing."));
 			}
 
-			Heading("Which trails");
 			struct Row
 			{
 				const char* english;
@@ -824,6 +855,8 @@ namespace Menu
 			}
 			TextColored(kDim, "%s", T("Attack Trails only: Precision's trails are hidden, and these follow the other pages (a normal attack with Normal attacks too off leaves no trail at all)."));
 			TextColored(kDim, "%s", T("Precision only: Precision's own settings decide (its trails can be switched off in its menu)."));
+
+			RenderAshesOfWar(s);
 
 			Heading("In your hands");
 			const auto                           st = Trails::GetStatus();

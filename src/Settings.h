@@ -157,6 +157,7 @@ namespace Settings
 		int precisionPlain{ kBothTrails };
 		int precisionEnchanted{ kBothTrails };
 		int precisionNormal{ kBothTrails };  // normal (not power) attacks, while they get these trails too (normalAttacks)
+		int precisionAshes{ kBothTrails };   // Ashes of War's weapon arts (Additional Attack's moves), whatever the weapon
 
 		// VR: your swings are your own motion (no attack animations): a fast enough swing leaves a trail
 		bool  vrSwings{ true };

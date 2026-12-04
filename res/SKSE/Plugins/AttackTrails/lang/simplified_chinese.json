@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision 在挥动武器时会绘制自己的轨迹。请为无附魔武器与附魔武器分别选择由哪个模组绘制：另一个模组的轨迹会被省略。拳头与箭矢只有本模组的轨迹。",
 	"Precision is not loaded: these choices do nothing.": "未加载 Precision：这些选项没有作用。",
-	"Which trails": "使用哪种轨迹",
 	"Weapons without enchantment": "无附魔武器",
 	"Enchanted weapons": "附魔武器",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "召唤武器与幽灵武器视为附魔武器，武器列表中有自定义颜色的武器也是。",
@@ -149,6 +148,14 @@
 	"Normal attacks": "普通攻击",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "所有武器的普通攻击（非强力攻击）按照这一行，上面两行则用于强力攻击。仅在“普通攻击也有”开启时有效（设置页面）。",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "“普通攻击也有”已关闭（设置页面）：普通攻击按照上面的行，本模组不会为它们留下轨迹。",
+	"Other mods": "其他模组",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Ashes of War 的战技（通过 Additional Attack 施展）会像强力攻击一样留下轨迹，即使“普通攻击也有”已关闭。Precision 也会为其中大多数绘制自己的轨迹：请选择由哪个模组绘制。",
+	"Ashes of War found": "已找到 Ashes of War",
+	"Additional Attack found": "已找到 Additional Attack",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "未加载 Ashes of War（Additional Attack）：此选项没有作用。",
+	"Weapon arts": "战技",
+	"Without Precision only Attack Trails' trails show on them.": "没有 Precision 时只会显示 Attack Trails 的轨迹。",
 	"power attacks:": "强力攻击：",
 	"normal attacks:": "普通攻击："
 }

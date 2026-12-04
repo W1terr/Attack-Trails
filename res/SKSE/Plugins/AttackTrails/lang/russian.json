@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision рисует собственные следы при взмахах оружием. Выберите, какой мод их рисует, для оружия без зачарования и для зачарованного: след другого мода убирается. У кулаков и стрел есть только эти следы.",
 	"Precision is not loaded: these choices do nothing.": "Precision не загружен: этот выбор ни на что не влияет.",
-	"Which trails": "Чьи следы",
 	"Weapons without enchantment": "Оружие без зачарования",
 	"Enchanted weapons": "Зачарованное оружие",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Призванное и призрачное оружие считается зачарованным, как и оружие из списка оружия со своим цветом.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Обычные атаки",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Обычные (не силовые) атаки любого оружия следуют этой строке, а две строки выше тогда относятся к силовым атакам. Только когда включено «И обычные атаки» (страница Настройки).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«И обычные атаки» выключено (страница Настройки): обычные атаки следуют строкам выше, и этот мод не оставляет на них следов.",
+	"Other mods": "Другие моды",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Особые приёмы оружия Ashes of War (через Additional Attack) оставляют следы, как силовые атаки, даже при выключенном «И обычные атаки». Precision рисует на большинстве из них свои следы: выберите, какой мод их рисует.",
+	"Ashes of War found": "Ashes of War найден",
+	"Additional Attack found": "Additional Attack найден",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) не загружен: этот выбор ни на что не влияет.",
+	"Weapon arts": "Особые приёмы",
+	"Without Precision only Attack Trails' trails show on them.": "Без Precision на них видны только следы Attack Trails.",
 	"power attacks:": "силовые атаки:",
 	"normal attacks:": "обычные атаки:"
 }

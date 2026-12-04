@@ -281,12 +281,15 @@ namespace Trails
 			return Precision::Found() ? (a_colored ? tuning.precisionEnchanted : tuning.precisionPlain) : Settings::kBothTrails;
 		}
 
-		// an attack's choice: a normal attack (while normal attacks get these trails too) follows the normal attacks'
-		// row, a power attack its weapon's (a_weaponChoice)
-		int PrecisionChoiceFor(int a_weaponChoice, bool a_power)
+		// an attack's choice: an Ashes of War weapon art follows its own row, a normal attack (while normal attacks get
+		// these trails too) the normal attacks' row, a power attack its weapon's (a_weaponChoice)
+		int PrecisionChoiceFor(int a_weaponChoice, bool a_power, bool a_ashes)
 		{
 			if (!Precision::Found()) {
 				return Settings::kBothTrails;
+			}
+			if (a_ashes) {
+				return tuning.precisionAshes;
 			}
 			return !a_power && tuning.normalAttacks ? tuning.precisionNormal : a_weaponChoice;
 		}
@@ -601,6 +604,7 @@ namespace Trails
 			// the attack running (0 = none)
 			std::uint32_t attack{ 0 };
 			bool          power{ false };
+			bool          ashes{ false };  // an Ashes of War weapon art (Additional Attack's move)
 			float         startedAt{ 0.0f };
 			float         lastEventAt{ 0.0f };
 			bool          stateSeen{ false };  // the game's attack state showed it
@@ -633,6 +637,7 @@ namespace Trails
 				std::uint8_t  hands{ 3 };
 				bool          named{ false };  // the hands come from the attack data's name (else from swing events or a guess)
 				std::array<float, 2> peak{};   // each hand's fastest moment in the attack's swing windows (right, left)
+				bool          ashes{ false };  // an Ashes of War weapon art
 			};
 			std::array<Past, 8> past{};
 			std::size_t         pastNext{ 0 };
@@ -683,7 +688,7 @@ namespace Trails
 			}
 			auto& p = a_t.past[a_t.pastNext];
 			a_t.pastNext = (a_t.pastNext + 1) % a_t.past.size();
-			p = { a_t.attack, false, 3, false, {} };
+			p = { a_t.attack, false, 3, false, {}, false };
 			return p;
 		}
 
@@ -1062,10 +1067,11 @@ namespace Trails
 			}
 			const auto v = LookAt(a_h.looked, a_h.element, a_h.unique, a_h.tint);
 			a_h.trailOn = tuning.enabled && v.on;  // weapons, fists and arrows each have their own switch
-			// Precision draws this one's power attacks (it has no trails for fists and arrows), and its normal ones too
-			// unless they're set apart
+			// Precision draws this one's power attacks (it has no trails for fists and arrows), and its normal ones and
+			// Ashes of War's weapon arts too unless they're set apart
 			a_h.precision = PrecisionChoiceFor(Colored(a_h.element, v.rule));
-			if (a_h.precision == Settings::kPrecisionTrails && PrecisionChoiceFor(a_h.precision, false) == Settings::kPrecisionTrails) {
+			if (a_h.precision == Settings::kPrecisionTrails && PrecisionChoiceFor(a_h.precision, false, false) == Settings::kPrecisionTrails &&
+				tuning.precisionAshes == Settings::kPrecisionTrails) {
 				a_h.trailOn = false;
 			}
 			a_h.color = v.color;
@@ -1807,6 +1813,16 @@ namespace Trails
 			return a_actor->GetGraphVariableBool(numbered, value) && value;
 		}
 
+		// Ashes of War plays its weapon arts through Additional Attack, in behavior states of its own that are no attack
+		// to the game (no attack state, no attack data); "bisAABL" is on while one runs (false without Additional
+		// Attack: the variable doesn't exist)
+		bool AshesOfWar(RE::Actor* a_actor)
+		{
+			static const RE::BSFixedString running{ "bisAABL" };
+			bool value = false;
+			return a_actor->GetGraphVariableBool(running, value) && value;
+		}
+
 		void UpdateAttack(Tracked& a_t, RE::Actor* a_actor, float a_dt, bool a_drawn)
 		{
 			const auto signals = Attacks::Take(a_t.formID);
@@ -1816,6 +1832,7 @@ namespace Trails
 			const auto high = process ? process->high : nullptr;
 			const auto data = high ? high->attackData.get() : nullptr;
 			const bool dataPower = data && data->data.flags.all(RE::AttackData::AttackFlag::kPowerAttack);
+			const bool ashesNow = AshesOfWar(a_actor);
 			if (signals.Any()) {
 				a_t.lastEventAt = now;
 			}
@@ -1834,9 +1851,11 @@ namespace Trails
 					EndAttack(a_t, "weapon sheathed");
 				} else if (a_actor->IsDead() || a_actor->AsActorState()->IsStaggered()) {
 					EndAttack(a_t, "staggered or dead");
+				} else if (a_t.ashes && !ashesNow) {
+					EndAttack(a_t, "Ashes of War's move over");
 				} else if (a_t.stateSeen && a_t.noneFor > 0.2f) {
 					EndAttack(a_t, "attack state over");
-				} else if (!a_t.stateSeen && now - std::max(a_t.startedAt, a_t.lastEventAt) > 1.5f) {
+				} else if (!a_t.stateSeen && !(a_t.ashes && ashesNow) && now - std::max(a_t.startedAt, a_t.lastEventAt) > 1.5f) {
 					EndAttack(a_t, "no news for 1.5 s");
 				} else if (now - a_t.startedAt > 5.0f) {
 					EndAttack(a_t, "longer than 5 s");
@@ -1846,6 +1865,7 @@ namespace Trails
 			const auto start = [&](const char* a_why, const RE::BGSAttackData* a_beginData) {
 				a_t.attack = ++attackCounter;
 				a_t.power = false;
+				a_t.ashes = ashesNow;
 				a_t.startedAt = now;
 				a_t.stateSeen = false;
 				a_t.noneFor = 0.0f;
@@ -1860,10 +1880,14 @@ namespace Trails
 				a_t.windowUntil = std::min(a_t.windowUntil, now);
 				a_t.beginData = a_beginData;
 				a_t.sawDraw = false;
-				CurrentPast(a_t);
+				CurrentPast(a_t).ashes = ashesNow;
 				if (Debug()) {
 					logs::info("{:08X}: attack {} began ({}), attack data {} ({})", a_t.formID, a_t.attack, a_why,
 						data && data->event.c_str() ? data->event.c_str() : "none", dataPower ? "power" : "not power");
+				}
+				// a weapon art strikes like a power attack (whatever "Normal attacks too" says) and has its own Precision row
+				if (ashesNow) {
+					MarkPower(a_t, "Ashes of War");
 				}
 			};
 			// The attack data switching to the other hand's version of the same move before the attack struck (For Honor
@@ -1876,13 +1900,14 @@ namespace Trails
 					logs::info("{:08X}: attack {} strikes with both hands (its attack data turned to {})", a_t.formID, a_t.attack, data->event.c_str());
 				}
 			}
-			const bool next = a_t.attack && now - a_t.startedAt > 0.12f && (signals.attackStart || drawStarted || (dataChanged && !otherHand));
-			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart || signals.softStart) : next);
+			const bool ashesBegan = ashesNow && !a_t.ashes;  // a weapon art began (also in the middle of another attack)
+			const bool next = a_t.attack && now - a_t.startedAt > 0.12f && (signals.attackStart || drawStarted || (dataChanged && !otherHand) || ashesBegan);
+			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart || signals.softStart || ashesNow) : next);
 			if (begin) {
 				if (a_t.attack) {
 					EndAttack(a_t, "the next attack began");
 				}
-				start(signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : signals.softStart ? "framework start event" : "attack state",
+				start(ashesBegan ? "Ashes of War's move" : signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : signals.softStart ? "framework start event" : "attack state",
 					dataChanged ? previousData : data);
 			}
 			if (signals.powerStart) {
@@ -2285,7 +2310,7 @@ namespace Trails
 			if (!past || !(tuning.normalAttacks || past->power)) {
 				return 0.0f;
 			}
-			if (!a_h.fist && PrecisionChoiceFor(a_h.precision, past->power) == Settings::kPrecisionTrails) {
+			if (!a_h.fist && PrecisionChoiceFor(a_h.precision, past->power, past->ashes) == Settings::kPrecisionTrails) {
 				return 0.0f;  // Precision draws this attack's trail
 			}
 			// without a Precision window naming it: the hands the attack names strike; unnamed (combat frameworks name
@@ -3482,7 +3507,7 @@ namespace Trails
 				return;
 			}
 			const bool anyOwn = tuning.precisionPlain == Settings::kOwnTrails || tuning.precisionEnchanted == Settings::kOwnTrails ||
-			                    (tuning.normalAttacks && tuning.precisionNormal == Settings::kOwnTrails);
+			                    (tuning.normalAttacks && tuning.precisionNormal == Settings::kOwnTrails) || tuning.precisionAshes == Settings::kOwnTrails;
 			Precision::SetHideAtOnce(anyOwn);
 			for (auto& s : Precision::Take()) {
 				const std::string_view name = s.node->name.c_str();
@@ -3491,7 +3516,7 @@ namespace Trails
 				RE::Actor*             actor = nullptr;
 				if (anyOwn && (left || name == "WEAPON"sv)) {
 					actor = OwnerOf(s.node.get());
-					hide = actor && PrecisionChoiceFor(PrecisionChoiceFor(WeaponColored(actor, left)), PowerAttacking(actor)) == Settings::kOwnTrails;
+					hide = actor && PrecisionChoiceFor(PrecisionChoiceFor(WeaponColored(actor, left)), PowerAttacking(actor), AshesOfWar(actor)) == Settings::kOwnTrails;
 				}
 				if (Debug()) {
 					logs::info("Precision trail on {} of {:08X}: {}", name, actor ? actor->GetFormID() : 0, hide ? "hidden" : "shown");

@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision zeichnet bei Waffenschwüngen eigene Spuren. Wähle, welche Mod sie zeichnet, für Waffen ohne Verzauberung und für verzauberte: Die Spur der anderen Mod entfällt. Fäuste und Pfeile haben nur diese Spuren.",
 	"Precision is not loaded: these choices do nothing.": "Precision ist nicht geladen: Diese Auswahl bewirkt nichts.",
-	"Which trails": "Welche Spuren",
 	"Weapons without enchantment": "Waffen ohne Verzauberung",
 	"Enchanted weapons": "Verzauberte Waffen",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Gebundene Waffen und Geisterwaffen zählen als verzaubert, ebenso Waffen der Waffenliste mit eigener Farbe.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Normale Angriffe",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Die normalen Angriffe (keine Kraftangriffe) aller Waffen folgen dieser Zeile, die beiden Zeilen darüber gelten dann für Kraftangriffe. Nur wenn „Auch normale Angriffe“ an ist (Seite Einstellungen).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "„Auch normale Angriffe“ ist aus (Seite Einstellungen): Normale Angriffe folgen den Zeilen darüber, und diese Mod zeichnet bei ihnen keine Spur.",
+	"Other mods": "Andere Mods",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Die Waffenkünste von Ashes of War (über Additional Attack abgespielt) hinterlassen Spuren wie Kraftangriffe, auch wenn „Auch normale Angriffe“ aus ist. Precision zeichnet bei den meisten eigene Spuren: Wähle, welche Mod sie zeichnet.",
+	"Ashes of War found": "Ashes of War gefunden",
+	"Additional Attack found": "Additional Attack gefunden",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) ist nicht geladen: Diese Auswahl bewirkt nichts.",
+	"Weapon arts": "Waffenkünste",
+	"Without Precision only Attack Trails' trails show on them.": "Ohne Precision erscheinen bei ihnen nur die Spuren von Attack Trails.",
 	"power attacks:": "Kraftangriffe:",
 	"normal attacks:": "normale Angriffe:"
 }

@@ -3,7 +3,7 @@ includes("lib/commonlibsse-ng")
 
 -- set project constants
 set_project("AttackTrails")
-set_version("2.4.0")
+set_version("2.5.0")
 set_license("GPL-3.0")
 set_languages("c++23")
 set_warnings("allextra")
@@ -16,7 +16,7 @@ add_requires("microsoft-detours")
 
 -- define targets
 target("AttackTrails")
-    set_version("2.4.0")
+    set_version("2.5.0")
     add_rules("commonlibsse-ng.plugin", {
         name = "AttackTrails",
         author = "W1ter",

@@ -17,7 +17,8 @@ LIT = r'"((?:[^"\\]|\\.)*)"'
 
 # literals in Menu.cpp that are not shown text
 NOT_TEXT = {"Attack Trails", "x", "", "auto", "(?)", "colors", "weapons", "enchantments", "RenameSection",
-            "SKSEMenuFramework.h", "Menu.h", "Lang.h", "Settings.h", "Trails.h", "Precision.h"}
+            "SKSEMenuFramework.h", "Menu.h", "Lang.h", "Settings.h", "Trails.h", "Precision.h",
+            "Ashes of War Additional Attack v Items.esp", "Additional Attack By Loop.esp"}
 
 
 def literals(text):

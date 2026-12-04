@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision dibuja sus propias estelas en los golpes de arma. Elige qué mod las dibuja, para las armas sin encantamiento y para las encantadas: la estela del otro mod se omite. Los puños y las flechas solo tienen estas estelas.",
 	"Precision is not loaded: these choices do nothing.": "Precision no está cargado: estas opciones no hacen nada.",
-	"Which trails": "Qué estelas",
 	"Weapons without enchantment": "Armas sin encantamiento",
 	"Enchanted weapons": "Armas encantadas",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Las armas vinculadas y fantasmales cuentan como encantadas, igual que las armas de la lista con un color propio.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Ataques normales",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Los ataques normales (no poderosos) de todas las armas siguen esta fila, y las dos filas de arriba son para los ataques poderosos. Solo con «También ataques normales» activado (página Ajustes).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«También ataques normales» está desactivado (página Ajustes): los ataques normales siguen las filas de arriba y este mod no deja estela en ellos.",
+	"Other mods": "Otros mods",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Las técnicas de arma de Ashes of War (ejecutadas con Additional Attack) dejan estelas como los ataques poderosos, también con «También ataques normales» desactivado. Precision dibuja sus propias estelas en la mayoría: elige qué mod las dibuja.",
+	"Ashes of War found": "Ashes of War encontrado",
+	"Additional Attack found": "Additional Attack encontrado",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) no está cargado: esta opción no hace nada.",
+	"Weapon arts": "Técnicas de arma",
+	"Without Precision only Attack Trails' trails show on them.": "Sin Precision solo aparecen las estelas de Attack Trails.",
 	"power attacks:": "ataques poderosos:",
 	"normal attacks:": "ataques normales:"
 }

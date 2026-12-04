@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision disegna scie proprie durante i colpi d'arma. Scegli quale mod le disegna, per le armi senza incantamento e per quelle incantate: la scia dell'altra mod viene omessa. Pugni e frecce hanno solo queste scie.",
 	"Precision is not loaded: these choices do nothing.": "Precision non è caricato: queste scelte non hanno effetto.",
-	"Which trails": "Quali scie",
 	"Weapons without enchantment": "Armi senza incantamento",
 	"Enchanted weapons": "Armi incantate",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Le armi evocate e spettrali contano come incantate, così come le armi della lista con un colore proprio.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Attacchi normali",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Gli attacchi normali (non potenti) di ogni arma seguono questa riga, e le due righe sopra valgono per gli attacchi potenti. Solo con «Anche attacchi normali» attivo (pagina Impostazioni).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "«Anche attacchi normali» è disattivato (pagina Impostazioni): gli attacchi normali seguono le righe sopra, e questa mod non lascia scie su di essi.",
+	"Other mods": "Altre mod",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Le tecniche d'arma di Ashes of War (eseguite con Additional Attack) lasciano scie come gli attacchi potenti, anche con «Anche attacchi normali» disattivato. Precision disegna scie proprie sulla maggior parte di esse: scegli quale mod le disegna.",
+	"Ashes of War found": "Ashes of War trovato",
+	"Additional Attack found": "Additional Attack trovato",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) non è caricato: questa scelta non ha effetto.",
+	"Weapon arts": "Tecniche d'arma",
+	"Without Precision only Attack Trails' trails show on them.": "Senza Precision compaiono solo le scie di Attack Trails.",
 	"power attacks:": "attacchi potenti:",
 	"normal attacks:": "attacchi normali:"
 }

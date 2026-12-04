@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5
+
+- The Precision page is now "Other mods" (Precision's rows are unchanged).
+- Ashes of War (Additional Attack): its weapon arts leave trails like power attacks. A new row on the Other mods page chooses whose trails they show: both, Attack Trails only or Precision only.
+
 ## 2.4
 
 - Precision page: new "Normal attacks" row: Precision's trails, Attack Trails' or both for normal attacks, apart from power attacks (while "Normal attacks too" is on).

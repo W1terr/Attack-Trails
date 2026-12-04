@@ -132,7 +132,6 @@
 	"Precision": "Precision",
 	"Precision draws trails of its own on weapon swings. Choose which mod draws them, for weapons without an enchantment and for enchanted ones: the other mod's trail is left out. Fists and arrows only have these trails.": "Precision dessine ses propres traînées lors des coups d'arme. Choisissez quel mod les dessine, pour les armes sans enchantement et pour les armes enchantées : la traînée de l'autre mod est retirée. Les poings et les flèches n'ont que ces traînées-ci.",
 	"Precision is not loaded: these choices do nothing.": "Precision n'est pas chargé : ces choix n'ont aucun effet.",
-	"Which trails": "Quelles traînées",
 	"Weapons without enchantment": "Armes sans enchantement",
 	"Enchanted weapons": "Armes enchantées",
 	"Bound and ghost weapons count as enchanted, and so do weapons of the weapon list with a color of their own.": "Les armes invoquées et spectrales comptent comme enchantées, de même que les armes de la liste d'armes qui ont leur propre couleur.",
@@ -149,6 +148,14 @@
 	"Normal attacks": "Attaques normales",
 	"Every weapon's normal (not power) attacks follow this row, and the two rows above are for power attacks. Only while Normal attacks too is on (Settings page).": "Les attaques normales (non puissantes) de toutes les armes suivent cette ligne, et les deux lignes du dessus valent pour les attaques puissantes. Seulement quand « Attaques normales aussi » est activé (page Paramètres).",
 	"Normal attacks too is off (Settings page): normal attacks follow the rows above, and this mod leaves no trail on them.": "« Attaques normales aussi » est désactivé (page Paramètres) : les attaques normales suivent les lignes du dessus, et ce mod ne laisse aucune traînée sur elles.",
+	"Other mods": "Autres mods",
+	"Ashes of War": "Ashes of War",
+	"Ashes of War's weapon arts (played with Additional Attack) leave trails like power attacks, also while Normal attacks too is off. Precision draws its own trails on most of them: choose which mod draws them.": "Les techniques d'arme d'Ashes of War (jouées avec Additional Attack) laissent des traînées comme les attaques puissantes, même quand « Attaques normales aussi » est désactivé. Precision dessine ses propres traînées sur la plupart d'entre elles : choisissez quel mod les dessine.",
+	"Ashes of War found": "Ashes of War trouvé",
+	"Additional Attack found": "Additional Attack trouvé",
+	"Ashes of War (Additional Attack) is not loaded: this choice does nothing.": "Ashes of War (Additional Attack) n'est pas chargé : ce choix n'a aucun effet.",
+	"Weapon arts": "Techniques d'arme",
+	"Without Precision only Attack Trails' trails show on them.": "Sans Precision, seules les traînées d'Attack Trails s'y affichent.",
 	"power attacks:": "attaques puissantes :",
 	"normal attacks:": "attaques normales :"
 }
