@@ -40,6 +40,8 @@
 	"Arrows": "Flechas",
 	"Arrow trails": "Estelas de flechas",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "Una flecha disparada con un arco tensado el tiempo suficiente deja una estela del color del arco (el de su encantamiento, o el suyo propio de la página Armas). Termina donde impacta la flecha.",
+	"Crossbow bolt trails": "Estelas de virotes de ballesta",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "Los virotes disparados con una ballesta dejan las mismas estelas que las flechas, del color de la ballesta, si se mantiene apuntada tanto como un arco.",
 	"Hold the bow drawn for": "Mantener el arco tensado",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "Cuánto debe permanecer tensado el arco antes del disparo para que la flecha deje estela. 0: todas las flechas.",
 	"Debug log": "Registro de depuración",

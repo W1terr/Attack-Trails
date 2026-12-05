@@ -40,6 +40,8 @@
 	"Arrows": "화살",
 	"Arrow trails": "화살 궤적",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "충분히 오래 완전히 당긴 활에서 쏜 화살은 활의 색(마법 부여의 색, 또는 '무기' 페이지에서 정한 색)으로 궤적을 남깁니다. 궤적은 화살이 맞은 곳에서 끝납니다.",
+	"Crossbow bolt trails": "석궁 볼트 궤적",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "석궁에서 쏜 볼트는 활만큼 오래 조준하면 화살과 같은 궤적을 석궁의 색으로 남깁니다.",
 	"Hold the bow drawn for": "활을 당기고 있는 시간",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "화살이 궤적을 남기려면 발사 전에 활을 완전히 당긴 채로 있어야 하는 시간입니다. 0: 모든 화살.",
 	"Debug log": "디버그 로그",

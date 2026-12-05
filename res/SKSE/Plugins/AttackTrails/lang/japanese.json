@@ -40,6 +40,8 @@
 	"Arrows": "矢",
 	"Arrow trails": "矢の軌跡",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "十分長く引き絞った弓から放った矢は、弓の色（付呪の色、または武器ページで設定した色）の軌跡を残します。軌跡は矢が当たった所で終わります。",
+	"Crossbow bolt trails": "クロスボウのボルトの軌跡",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "クロスボウから放ったボルトは、弓と同じ時間構えていれば、矢と同じ軌跡をクロスボウの色で残します。",
 	"Hold the bow drawn for": "弓を引き絞る時間",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "矢が軌跡を残すために、射る前に弓を引き絞っておく時間。0：すべての矢。",
 	"Debug log": "デバッグログ",

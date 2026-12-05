@@ -40,6 +40,8 @@
 	"Arrows": "Strzały",
 	"Arrow trails": "Smugi strzał",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "Strzała wypuszczona z łuku napiętego wystarczająco długo zostawia smugę w kolorze łuku (jego zaklęcia lub własnym ze strony Broń). Kończy się tam, gdzie strzała trafi.",
+	"Crossbow bolt trails": "Smugi bełtów z kuszy",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "Bełty wystrzelone z kuszy zostawiają takie same smugi jak strzały, w kolorze kuszy, jeśli celuje się nią tak długo jak łukiem.",
 	"Hold the bow drawn for": "Trzymaj łuk napięty przez",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "Jak długo łuk musi być w pełni napięty przed strzałem, by strzała zostawiła smugę. 0: każda strzała.",
 	"Debug log": "Dziennik debugowania",

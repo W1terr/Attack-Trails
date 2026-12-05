@@ -148,9 +148,10 @@ namespace Settings
 		int                     weaponFilter{ kAllWeapons };
 		std::vector<WeaponRule> weapons{ kSuggestedWeapons };
 
-		// arrows shot from a bow held drawn long enough
+		// arrows shot from a bow (bolts from a crossbow) held drawn long enough
 		bool  arrows{ true };
-		float arrowHold{ 1.0f };  // seconds the bow is held fully drawn before the shot
+		bool  crossbows{ true };  // crossbow bolts, on their own switch
+		float arrowHold{ 1.0f };  // seconds the bow (or crossbow) is held fully drawn before the shot
 
 		// Precision's trails: for weapons without an enchantment, and for enchanted ones (bound and ghost weapons and
 		// listed weapons with a color of their own count as enchanted)

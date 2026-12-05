@@ -208,6 +208,7 @@ namespace Settings
 			Read(root, "flyingSparks", values.flyingSparks);
 			Read(root, "line", values.line);
 			Read(root, "arrows", values.arrows);
+			Read(root, "crossbows", values.crossbows);
 			Read(root, "arrowHold", values.arrowHold);
 			Read(root, "vrSwings", values.vrSwings);
 			Read(root, "vrSwingSpeed", values.vrSwingSpeed);
@@ -266,6 +267,7 @@ namespace Settings
 			{ "flyingSparks", values.flyingSparks },
 			{ "line", values.line },
 			{ "arrows", values.arrows },
+			{ "crossbows", values.crossbows },
 			{ "arrowHold", values.arrowHold },
 			{ "precision", { { "plain", kPrecisionKeys[static_cast<std::size_t>(values.precisionPlain)] },
 							   { "enchanted", kPrecisionKeys[static_cast<std::size_t>(values.precisionEnchanted)] },

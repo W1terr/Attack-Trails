@@ -40,6 +40,8 @@
 	"Arrows": "Pfeile",
 	"Arrow trails": "Pfeilspuren",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "Ein Pfeil von einem lange genug voll gespannten Bogen hinterlässt eine Spur in der Farbe des Bogens (die seiner Verzauberung oder seine eigene von der Seite Waffen). Sie endet, wo der Pfeil trifft.",
+	"Crossbow bolt trails": "Spuren von Armbrustbolzen",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "Bolzen aus einer Armbrust hinterlassen dieselben Spuren wie Pfeile, in der Farbe der Armbrust, wenn sie so lange angelegt bleibt wie ein Bogen.",
 	"Hold the bow drawn for": "Bogen gespannt halten",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "Wie lange der Bogen vor dem Schuss voll gespannt bleiben muss, damit sein Pfeil eine Spur hinterlässt. 0: jeder Pfeil.",
 	"Debug log": "Debug-Protokoll",

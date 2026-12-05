@@ -40,6 +40,8 @@
 	"Arrows": "Стрелы",
 	"Arrow trails": "Следы стрел",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "Стрела, выпущенная из лука, который достаточно долго держали натянутым, оставляет след цвета лука (его зачарования или собственного со страницы «Оружие»). След заканчивается там, куда попала стрела.",
+	"Crossbow bolt trails": "Следы арбалетных болтов",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "Болты, выпущенные из арбалета, оставляют такие же следы, как стрелы, цвета арбалета, если целиться им столько же, сколько держать лук.",
 	"Hold the bow drawn for": "Держать лук натянутым",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "Сколько лук должен быть полностью натянут перед выстрелом, чтобы стрела оставила след. 0: любая стрела.",
 	"Debug log": "Журнал отладки",

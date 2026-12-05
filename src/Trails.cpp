@@ -659,6 +659,7 @@ namespace Trails
 			float bowFullAt{ -1.0f };
 			float lastHold{ 0.0f };
 			float releasedAt{ -100.0f };
+			bool  crossbowDrawSeen{ false };  // a crossbow was seen drawn: its bolts are timed like arrows
 		};
 
 		std::vector<std::unique_ptr<Tracked>> tracked;  // [0] = the player
@@ -746,6 +747,17 @@ namespace Trails
 			default:
 				return false;
 			}
+		}
+
+		bool IsCrossbow(const RE::TESObjectWEAP* a_weapon)
+		{
+			return a_weapon && a_weapon->GetWeaponType() == RE::WEAPON_TYPE::kCrossbow;
+		}
+
+		// a bow or a crossbow
+		bool IsRanged(const RE::TESObjectWEAP* a_weapon)
+		{
+			return a_weapon && (a_weapon->GetWeaponType() == RE::WEAPON_TYPE::kBow || IsCrossbow(a_weapon));
 		}
 
 		bool IsHeavy(const RE::TESObjectWEAP* a_weapon)
@@ -2964,6 +2976,9 @@ namespace Trails
 			if (drawing) {
 				if (a_t.bowDrawStart < 0.0f) {
 					a_t.bowDrawStart = now;
+					if (const auto form = a_actor->GetEquippedObject(false); form && IsCrossbow(form->As<RE::TESObjectWEAP>())) {
+						a_t.crossbowDrawSeen = true;
+					}
 				}
 				if (full && a_t.bowFullAt < 0.0f) {
 					a_t.bowFullAt = now;
@@ -3153,8 +3168,10 @@ namespace Trails
 			for (const auto& projectile : found) {
 				seenArrows[projectile->GetFormID()] = now;
 				auto&      data = projectile->GetProjectileRuntimeData();
+				// arrows from bows, bolts from crossbows: each kind has its own switch
 				const auto bow = data.weaponSource;
-				if (!bow || bow->GetWeaponType() != RE::WEAPON_TYPE::kBow) {
+				const bool crossbow = IsCrossbow(bow);
+				if (!IsRanged(bow) || !(crossbow ? tuning.crossbows : tuning.arrows)) {
 					continue;
 				}
 				const auto shooterRef = data.shooter.get();
@@ -3164,8 +3181,11 @@ namespace Trails
 					continue;
 				}
 				float hold = HoldOf(*t);
-				if (hold < 0.0f && t->vr && !t->vrBowSeen && projectile->GetProjectileRuntimeData().livingTime < 0.5f) {
-					hold = tuning.arrowHold;  // VR without a draw to time: a fresh arrow of yours is a shot
+				// no draw to time (VR without the draw amount, a crossbow whose animations never say it is drawn):
+				// a fresh shot counts as held long enough
+				const bool untimed = crossbow ? !t->crossbowDrawSeen : t->vr && !t->vrBowSeen;
+				if (hold < 0.0f && untimed && data.livingTime < 0.5f) {
+					hold = tuning.arrowHold;
 				}
 				if (hold < 0.0f) {
 					continue;  // not just shot (it was in the world already)
@@ -3178,7 +3198,7 @@ namespace Trails
 				const auto v = LookAt(bow, element, IsUnique(bow), TintOf(enchantment));
 				const bool trail = v.on && hold >= tuning.arrowHold;
 				if (Debug() || t->player) {
-					logs::info("{:08X}: arrow from {}, bow held {:.2f} s fully drawn ({:.1f} s needed), {}: {}", t->formID, bow->GetName(), hold, tuning.arrowHold,
+					logs::info("{:08X}: {} from {}, held {:.2f} s fully drawn ({:.1f} s needed), {}: {}", t->formID, crossbow ? "bolt" : "arrow", bow->GetName(), hold, tuning.arrowHold,
 						Settings::kElementNames[element], trail ? "trail" : (v.on ? "no trail (not held long enough)" : "no trail (Weapons page)"));
 				}
 				if (!trail) {
@@ -3414,7 +3434,7 @@ namespace Trails
 						continue;
 					}
 					const auto  w = h.looked;
-					out.weapon = w && you.drawn && (IsMelee(w) ? h.held != nullptr : w->GetWeaponType() == RE::WEAPON_TYPE::kBow);
+					out.weapon = w && you.drawn && (IsMelee(w) ? h.held != nullptr : IsRanged(w));
 					if (!w) {
 						continue;
 					}
@@ -3607,7 +3627,7 @@ namespace Trails
 			return;
 		}
 		now += dt;
-		if (!tuning.enabled && !tuning.fists && !tuning.arrows) {
+		if (!tuning.enabled && !tuning.fists && !tuning.arrows && !tuning.crossbows) {
 			if (!tracked.empty()) {
 				Reset();
 			}
@@ -3627,7 +3647,7 @@ namespace Trails
 		for (auto& t : tracked) {
 			UpdateActor(*t, dt);
 		}
-		if (tuning.arrows) {
+		if (tuning.arrows || tuning.crossbows) {
 			FindArrows();
 		}
 		UpdateArrows(dt);

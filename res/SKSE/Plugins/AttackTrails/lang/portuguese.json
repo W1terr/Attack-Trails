@@ -40,6 +40,8 @@
 	"Arrows": "Flechas",
 	"Arrow trails": "Rastros de flechas",
 	"An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.": "Uma flecha disparada de um arco mantido totalmente puxado por tempo suficiente deixa um rastro na cor do arco (a do encantamento, ou a própria da página “Armas”). Ele termina onde a flecha acerta.",
+	"Crossbow bolt trails": "Rastros de virotes de besta",
+	"Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.": "Virotes disparados de uma besta deixam os mesmos rastros das flechas, na cor da besta, se ela ficar mirando tanto quanto um arco.",
 	"Hold the bow drawn for": "Manter o arco puxado por",
 	"How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.": "Quanto tempo o arco precisa ficar totalmente puxado antes do disparo para a flecha deixar rastro. 0: toda flecha.",
 	"Debug log": "Log de depuração",

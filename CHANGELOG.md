@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6
+
+- Crossbow bolts leave trails like arrows (same hold time, in the crossbow's color). New "Crossbow bolt trails" switch, on by default. Crossbows can be added on the Weapons page.
+
 ## 2.5
 
 - The Precision page is now "Other mods" (Precision's rows are unchanged).

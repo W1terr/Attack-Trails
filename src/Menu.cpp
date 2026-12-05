@@ -212,12 +212,15 @@ namespace Menu
 			Heading("Arrows");
 			Changed(Checkbox(Id("Arrow trails").c_str(), &s.arrows));
 			Hint("An arrow shot from a bow held fully drawn long enough leaves a trail behind it, in the bow's color (its enchantment's, or its own from the Weapons page). It ends where the arrow hits.");
-			if (!s.arrows) {
+			Changed(Checkbox(Id("Crossbow bolt trails").c_str(), &s.crossbows));
+			Hint("Bolts shot from a crossbow leave the same trails as arrows, in the crossbow's color, held aimed as long as a bow.");
+			const bool shots = s.arrows || s.crossbows;
+			if (!shots) {
 				BeginDisabled();
 			}
 			Changed(SliderFloat(Id("Hold the bow drawn for").c_str(), &s.arrowHold, 0.0f, 5.0f, "%.1f s"));
 			Hint("How long the bow has to stay fully drawn before the shot for its arrow to leave a trail. 0: every arrow.");
-			if (!s.arrows) {
+			if (!shots) {
 				EndDisabled();
 			}
 
@@ -247,6 +250,7 @@ namespace Menu
 		{
 			switch (a_weapon->GetWeaponType()) {
 			case RE::WEAPON_TYPE::kBow:
+			case RE::WEAPON_TYPE::kCrossbow:
 			case RE::WEAPON_TYPE::kOneHandSword:
 			case RE::WEAPON_TYPE::kOneHandDagger:
 			case RE::WEAPON_TYPE::kOneHandAxe:
@@ -323,7 +327,7 @@ namespace Menu
 			Changed(true);
 		}
 
-		// loaded melee weapons and bows whose names hold the text (at most 40)
+		// loaded melee weapons, bows and crossbows whose names hold the text (at most 40)
 		std::vector<FoundWeapon> Search(const std::string& a_text)
 		{
 			std::vector<FoundWeapon> found;
