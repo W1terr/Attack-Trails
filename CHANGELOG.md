@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7
+
+- Axes, maces and hammers: the trail follows the cutting edge (or the striking face) over its whole height, from the side that leads the swing. Two-handed weapons no longer leave particles at the butt end of the haft, and an axe's hip strap is no longer taken for part of its head.
+
 ## 2.6
 
 - Crossbow bolts leave trails like arrows (same hold time, in the crossbow's color). New "Crossbow bolt trails" switch, on by default. Crossbows can be added on the Weapons page.

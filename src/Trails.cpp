@@ -36,6 +36,8 @@ namespace Trails
 		constexpr float kBladeHead = 0.14f;     // swords and daggers: the outer share of the reach that leaves particles
 		constexpr float kHeavyHead = 0.32f;     // axes, maces, hammers: their head
 		constexpr std::size_t kHeadPoints = 192;
+		constexpr float kEdgeDepth = 0.75f;     // heavy heads: points this far toward the leading side make its edge
+		constexpr float kSideDepth = 0.1f;      // and from here on the half of the head that strikes
 		constexpr float kWhiteCore = 0.25f;     // how much whiter than the trail's color the particles burn
 		constexpr float kLineWhite = 0.5f;      // and the line
 		constexpr float kLineHalfWidth = 0.9f;  // units
@@ -545,6 +547,14 @@ namespace Trails
 			float         out;           // and how fast it grows (units/s): negative while the arm pulls back
 		};
 
+		// a side a weapon's striking part can lead a swing with
+		struct Edge
+		{
+			Vec              point;  // its extreme (the line follows it)
+			std::vector<Vec> strip;  // heavy heads: the whole edge on that side (an axe's cutting edge), else empty
+			std::vector<Vec> side;   // heavy heads: the half of the head behind it, else empty (= the whole head)
+		};
+
 		struct Hand
 		{
 			bool                  left{ false };
@@ -577,7 +587,7 @@ namespace Trails
 			bool             heavy{ false };  // an axe, mace or hammer: its head strikes, not a tip
 			std::vector<Vec> head;            // points of the part that strikes
 			Vec              headCenter;
-			std::vector<Vec> edges;           // where that part could lead a swing (heavy weapons); [0] = the farthest point
+			std::vector<Edge> edges;          // where that part could lead a swing (heavy weapons); [0] = the farthest point
 
 			std::deque<Sample> history;
 			float              strikeSpeed{ kFirstStrike };  // its usual speed in a swing (learned)
@@ -1247,6 +1257,10 @@ namespace Trails
 			if (!a_object || a_depth > 16 || a_object->GetFlags().any(RE::NiAVObject::Flag::kHidden)) {
 				return;
 			}
+			// a scabbard or an axe's hip strap ("Scb") hangs off the model but never strikes
+			if (const char* name = a_object->name.c_str(); name && _strnicmp(name, "scb", 3) == 0) {
+				return;
+			}
 			if (const auto node = a_object->AsNode()) {
 				for (const auto& child : node->GetChildren()) {
 					Gather(child.get(), a_hand, a_points, a_vertices, a_depth + 1);
@@ -1359,18 +1373,26 @@ namespace Trails
 				return;
 			}
 			const float share = a_h.heavy ? kHeavyHead : kBladeHead;
-			const float from = a_h.reach * (1.0f - share);
+			// Weapons are made pointing +Y from the grip. A heavy head is measured along that haft, not by distance
+			// from the hand: a two-hander is held in the middle and its butt end is nearly as far away as its head.
+			const Vec haft = a_h.heavy && a_h.axis.y >= 0.7f ? Vec{ 0.0f, 1.0f, 0.0f } : a_h.axis;
+			float     top = 0.0f;
+			for (const auto& p : points) {
+				top = std::max(top, a_h.heavy ? p.Dot(haft) : p.Length());
+			}
+			const float from = top * (1.0f - share);
 			std::vector<Vec> head;
 			for (const auto& p : points) {
-				if (p.Length() >= from) {
+				if ((a_h.heavy ? p.Dot(haft) : p.Length()) >= from) {
 					head.push_back(p);
 				}
 			}
 			if (head.size() < 4) {
 				// no vertices: along the weapon's line
 				head.clear();
+				const float to = a_h.heavy ? top : a_h.reach;
 				for (int i = 0; i <= 16; ++i) {
-					head.push_back(a_h.axis * (from + (a_h.reach - from) * static_cast<float>(i) / 16.0f));
+					head.push_back(haft * (from + (to - from) * static_cast<float>(i) / 16.0f));
 				}
 			}
 			const std::size_t step = std::max<std::size_t>(1, head.size() / kHeadPoints);
@@ -1385,24 +1407,66 @@ namespace Trails
 
 			// the edges a swing can lead with: the farthest point, and for heavy weapons the head's extremes across
 			// the haft (an axe's blade or its back, a hammer's faces, a mace's flanges)
-			a_h.edges.push_back(a_h.axis * a_h.reach);
-			if (a_h.heavy) {
-				const Vec e1 = Normalized(a_h.axis.Cross(std::abs(a_h.axis.z) < 0.9f ? Vec{ 0.0f, 0.0f, 1.0f } : Vec{ 1.0f, 0.0f, 0.0f }), { 1.0f, 0.0f, 0.0f });
-				const Vec e2 = a_h.axis.Cross(e1);
-				for (const Vec& dir : { e1, e1 * -1.0f, e2, e2 * -1.0f }) {
-					const Vec* best = nullptr;
-					float      most = -1e9f;
-					for (const auto& p : a_h.head) {
-						const float d = (p - a_h.headCenter).Dot(dir);
-						if (d > most) {
-							most = d;
-							best = &p;
-						}
-					}
-					if (best) {
-						a_h.edges.push_back(*best);
+			a_h.edges.push_back({ a_h.axis * a_h.reach });
+			if (!a_h.heavy) {
+				return;
+			}
+			// the head's widest direction across the haft (an axe's blade to its back), from the spread of its points
+			const Vec u0 = Normalized(haft.Cross(std::abs(haft.z) < 0.9f ? Vec{ 0.0f, 0.0f, 1.0f } : Vec{ 1.0f, 0.0f, 0.0f }), { 1.0f, 0.0f, 0.0f });
+			const Vec v0 = haft.Cross(u0);
+			float     suu = 0.0f, suv = 0.0f, svv = 0.0f;
+			for (const auto& p : a_h.head) {
+				const Vec   d = p - a_h.headCenter;
+				const float u = d.Dot(u0);
+				const float v = d.Dot(v0);
+				suu += u * u;
+				suv += u * v;
+				svv += v * v;
+			}
+			const float angle = 0.5f * std::atan2(2.0f * suv, suu - svv);
+			const Vec   e1 = u0 * std::cos(angle) + v0 * std::sin(angle);
+			const Vec   e2 = haft.Cross(e1);
+			const auto  extent = [&](const Vec& a_dir) {
+				float lo = 0.0f, hi = 0.0f;
+				for (const auto& p : a_h.head) {
+					const float d = (p - a_h.headCenter).Dot(a_dir);
+					lo = std::min(lo, d);
+					hi = std::max(hi, d);
+				}
+				return hi - lo;
+			};
+			// a flat head (an axe, a hammer) leads with its blade or faces, never its flat sides; a round one (a mace)
+			// with any side
+			std::vector<Vec> dirs{ e1, e1 * -1.0f };
+			if (extent(e2) >= 0.6f * extent(e1)) {
+				dirs.push_back(e2);
+				dirs.push_back(e2 * -1.0f);
+			}
+			for (const Vec& dir : dirs) {
+				const Vec* best = nullptr;
+				float      most = -1e9f;
+				for (const auto& p : a_h.head) {
+					const float d = (p - a_h.headCenter).Dot(dir);
+					if (d > most) {
+						most = d;
+						best = &p;
 					}
 				}
+				if (!best || most <= 0.5f) {
+					continue;
+				}
+				// the whole edge on that side (an axe's cutting edge from heel to toe) and the half of the head behind it
+				Edge edge{ *best };
+				for (const auto& p : a_h.head) {
+					const float d = (p - a_h.headCenter).Dot(dir);
+					if (d >= kEdgeDepth * most) {
+						edge.strip.push_back(p);
+					}
+					if (d >= kSideDepth * most) {
+						edge.side.push_back(p);
+					}
+				}
+				a_h.edges.push_back(std::move(edge));
 			}
 		}
 
@@ -1555,7 +1619,7 @@ namespace Trails
 			const Vec front = center + forward * skin;
 			a_h.reach = front.Length();
 			a_h.axis = Normalized(front, forward);
-			a_h.edges.push_back(front);
+			a_h.edges.push_back({ front });
 			a_h.bladeOk = a_h.reach >= kFistMinReach;
 		}
 
@@ -2190,9 +2254,10 @@ namespace Trails
 					MeasureWeapon(a_h);
 				}
 				if ((Debug() || a_t.player) && (!quiet || a_h.bladeOk)) {
-					logs::info("{:08X} {} hand: {} reaches {:.0f} units (from its {}), {} {} head points{}", a_t.formID, a_h.left ? "left" : "right",
+					logs::info("{:08X} {} hand: {} reaches {:.0f} units (from its {}), {} {} head points{}{}", a_t.formID, a_h.left ? "left" : "right",
 						fist ? "the fist" : weapon->GetName(), a_h.reach, fist ? (a_h.fromVertices ? "fingers" : "usual knuckle places") : a_h.fromVertices ? "vertices" : "bounds",
-						fist ? "knuckles," : a_h.heavy ? "heavy head," : "blade,", a_h.head.size(), a_h.bladeOk ? "" : ": too short, no trail");
+						fist ? "knuckles," : a_h.heavy ? "heavy head," : "blade,", a_h.head.size(),
+						a_h.heavy ? std::format(", {} sides it can strike with", a_h.edges.size() - 1) : std::string{}, a_h.bladeOk ? "" : ": too short, no trail");
 				}
 			}
 			if (!a_h.bladeOk) {
@@ -2542,21 +2607,41 @@ namespace Trails
 
 		// ---- what a stretch of a visible swing lays
 
-		// the edge a swing leads with: for blades their tip; for heavy heads the extreme that moves first into the
-		// swing (an axe's blade, a hammer's face)
-		std::size_t LeadingEdge(const Hand& a_h, const Stretch& a_s)
+		// the edge a swing leads with: for blades their tip; for heavy heads the side that moves foremost through the
+		// visible swing ahead of stretch a_i (an axe's blade, a hammer's face), faster parts counting more: its first
+		// moment may still be turning
+		std::size_t LeadingEdge(const Tracked& a_t, const Hand& a_h, std::size_t a_i)
 		{
 			if (!a_h.heavy || a_h.edges.size() < 2) {
 				return 0;
 			}
-			const Vec   center = a_s.At(a_h.headCenter, 1.0f);
-			const Vec   motion = Normalized(a_s.VelocityAt(a_h.headCenter, 1.0f), { 0.0f, 0.0f, 1.0f });
-			std::size_t best = 0;
-			float       most = -1e9f;
-			for (std::size_t e = 1; e < a_h.edges.size(); ++e) {
-				const float lead = (a_s.At(a_h.edges[e], 1.0f) - center).Dot(motion);
-				if (lead > most) {
-					most = lead;
+			const auto&        hist = a_h.history;
+			const auto         attack = hist[a_i].attack;
+			const float        start = hist[a_i].time;
+			std::vector<float> score(a_h.edges.size(), 0.0f);
+			for (std::size_t j = a_i; j + 1 < hist.size(); ++j) {
+				const auto& a = hist[j - 1];
+				const auto& b = hist[j];
+				if (b.attack != attack || b.time - start > 0.6f) {
+					break;
+				}
+				const float w = 0.5f * (Weight(a_t, a_h, a) + Weight(a_t, a_h, b));
+				if (w <= 0.02f) {
+					if (j > a_i) {
+						break;
+					}
+					continue;
+				}
+				const Stretch s(hist[j >= 2 ? j - 2 : j - 1], a, b, hist[j + 1]);
+				const Vec     center = s.At(a_h.headCenter, 0.5f);
+				const Vec     motion = s.VelocityAt(a_h.headCenter, 0.5f) * w;
+				for (std::size_t e = 1; e < a_h.edges.size(); ++e) {
+					score[e] += (s.At(a_h.edges[e].point, 0.5f) - center).Dot(motion);
+				}
+			}
+			std::size_t best = 1;
+			for (std::size_t e = 2; e < a_h.edges.size(); ++e) {
+				if (score[e] > score[best]) {
 					best = e;
 				}
 			}
@@ -2606,9 +2691,13 @@ namespace Trails
 				// a new swing (or a long pause in this one) starts a new line and picks its leading edge
 				const bool fresh = a_h.currentAttack != b.attack || a.time - a_h.lastLaid > 0.12f;
 				if (fresh) {
-					a_h.edge = LeadingEdge(a_h, stretch);
+					a_h.edge = LeadingEdge(a_t, a_h, i);
 				}
-				const Vec edge = a_h.edges.empty() ? a_h.axis * a_h.reach : a_h.edges[std::min(a_h.edge, a_h.edges.size() - 1)];
+				const Edge  fallback{ a_h.axis * a_h.reach };
+				const Edge& lead = a_h.edges.empty() ? fallback : a_h.edges[std::min(a_h.edge, a_h.edges.size() - 1)];
+				const Vec&  edge = lead.point;
+				// heavy heads: the whole leading edge and the half of the head behind it strike, not the back
+				const auto& side = lead.side.empty() ? a_h.head : lead.side;
 
 				// the body's place at each moment of the stretch, not now's: it may have turned or moved since
 				const RootPath root(a, b);
@@ -2668,11 +2757,13 @@ namespace Trails
 					a_sp.age = 0.0f;
 					Advance(a_sp, ago);
 				};
-				const auto randomHead = [&]() -> const Vec& { return a_h.head[static_cast<std::size_t>(Random(0.0f, 0.999f) * static_cast<float>(a_h.head.size()))]; };
+				const auto pick = [](const std::vector<Vec>& a_points) -> const Vec& { return a_points[static_cast<std::size_t>(Random(0.0f, 0.999f) * static_cast<float>(a_points.size()))]; };
+				const auto randomHead = [&]() -> const Vec& { return pick(side); };
+				const auto randomEdge = [&]() -> const Vec& { return lead.strip.empty() ? edge : pick(lead.strip); };
 
 				// the edge: long dashes packed along the leading edge's path
 				for (int j = count(travel / 4.0f * amount * w); j > 0; --j) {
-					if (auto* sp = spawn(edge + RandomUnit() * Random(0.0f, 0.6f), false)) {
+					if (auto* sp = spawn(randomEdge() + RandomUnit() * Random(0.0f, 0.6f), false)) {
 						const Vec bladeVel = sp->vel;
 						sp->vel = bladeVel * Random(0.0f, 0.03f) + out * (Random(3.0f, 18.0f) * spread) + RandomUnit() * (Random(0.0f, 6.0f) * spread);
 						sp->size = Random(6.0f, 11.0f) * size;
@@ -2698,7 +2789,8 @@ namespace Trails
 				}
 				// dots scattered over the striking part and a little further in
 				for (int j = count(travel / 12.0f * amount * w); j > 0; --j) {
-					const Vec point = randomHead() * (1.0f - std::pow(Random(0.0f, 1.0f), 1.5f) * share);
+					// (a blade's toward the hand along it; a heavy head's stay on it: toward the hand would be in the air)
+					const Vec point = a_h.heavy ? randomHead() : randomHead() * (1.0f - std::pow(Random(0.0f, 1.0f), 1.5f) * share);
 					if (auto* sp = spawn(point, true)) {
 						sp->vel = out * (Random(6.0f, 40.0f) * spread) + RandomUnit() * (Random(0.0f, 18.0f) * spread);
 						sp->size = Random(1.2f, 2.6f) * size;
@@ -2712,7 +2804,7 @@ namespace Trails
 				// sparks flying off it
 				for (int j = count(travel / 20.0f * tuning.flyingSparks * w); j > 0; --j) {
 					const bool dot = Random(0.0f, 1.0f) < 0.5f;
-					if (auto* sp = spawn(Random(0.0f, 1.0f) < 0.5f ? edge : randomHead(), dot)) {
+					if (auto* sp = spawn(Random(0.0f, 1.0f) < 0.5f ? randomEdge() : randomHead(), dot)) {
 						const Vec bladeVel = sp->vel;
 						sp->vel = bladeVel * Random(0.1f, 0.35f) + RandomUnit() * (Random(80.0f, 260.0f) * spread) + Vec{ 0.0f, 0.0f, Random(0.0f, 60.0f) * spread };
 						sp->dir = Normalized(sp->vel, out);
