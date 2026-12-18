@@ -29,12 +29,18 @@ namespace Attacks
 		std::uint8_t  collisionRemoved{ 0 };    // the parts it closed (as above), 0xFF: all of them
 		bool          clipEdge{ false };
 
-		bool Any() const { return powerStart || attackStart || softStart || swing || preHit || hit || stop || precision || collisionAdd || collisionRemove || clipEdge; }
+		bool          eldenHit{ false };   // Elden Combat opened a hit window of its own clip (its swing sound played)
+		std::uint8_t  eldenHands{ 0 };     // the weapons it was for (1 right, 2 left), 0: can't tell (the same sound in both hands)
+
+		bool Any() const { return powerStart || attackStart || softStart || swing || preHit || hit || stop || precision || collisionAdd || collisionRemove || clipEdge || eldenHit; }
 	};
 
 	// adds the event sink to the actor's animation graphs (again when it got a new 3D); false if it has none
 	bool Watch(RE::Actor* a_actor);
 	void Unwatch(RE::Actor* a_actor);
+
+	// Elden Combat's hit window opened on the actor (any thread)
+	void QueueEldenHit(RE::FormID a_actor, std::uint8_t a_hands);
 
 	// what the actor's events said since the last call
 	Signals Take(RE::FormID a_actor);

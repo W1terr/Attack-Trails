@@ -1,3 +1,4 @@
+#include "EldenCombat.h"
 #include "Hooks.h"
 #include "Lang.h"
 #include "Menu.h"
@@ -12,8 +13,10 @@ namespace
 		switch (a_msg->type) {
 		case SKSE::MessagingInterface::kPostLoad:
 			Precision::Install();  // every plugin's DLL is loaded by now
+			EldenCombat::Install();
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
+			EldenCombat::OnDataLoaded();
 			Trails::Init();
 			Lang::Set(Settings::Get().language);
 			Menu::Register();

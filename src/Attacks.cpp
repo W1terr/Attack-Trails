@@ -285,6 +285,14 @@ namespace Attacks
 		swings.erase(a_actor->GetFormID());
 	}
 
+	void QueueEldenHit(RE::FormID a_actor, std::uint8_t a_hands)
+	{
+		std::scoped_lock guard(lock);
+		auto&            s = queued[a_actor];
+		s.eldenHit = true;
+		s.eldenHands |= a_hands;
+	}
+
 	Signals Take(RE::FormID a_actor)
 	{
 		std::scoped_lock guard(lock);

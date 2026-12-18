@@ -1646,6 +1646,9 @@ namespace Trails
 		// the wind-up never leaves a trail.
 		constexpr float kSwingWindow = 0.3f;
 		constexpr float kPowerSwingMult = 1.8f;
+		// Elden Combat's hit windows are short (3-4 frames of 30 for most swings, up to 16 for heavies): the strike goes
+		// on live this long after one opens (1.8x for heavies), the weapon's speed cuts the slow end off
+		constexpr float kEldenWindow = 0.28f;
 
 		// the actor's attack speed (its animation graph's weaponSpeedMult), 1 = normal
 		float AttackSpeed(RE::Actor* a_actor)
@@ -1909,6 +1912,8 @@ namespace Trails
 			const auto data = high ? high->attackData.get() : nullptr;
 			const bool dataPower = data && data->data.flags.all(RE::AttackData::AttackFlag::kPowerAttack);
 			const bool ashesNow = AshesOfWar(a_actor);
+			// Elden Combat's own attacks: no attack state, no animation events; its hit window opening is the hit
+			const bool eldenHit = signals.eldenHit && !melee;
 			if (signals.Any()) {
 				a_t.lastEventAt = now;
 			}
@@ -1977,13 +1982,16 @@ namespace Trails
 				}
 			}
 			const bool ashesBegan = ashesNow && !a_t.ashes;  // a weapon art began (also in the middle of another attack)
-			const bool next = a_t.attack && now - a_t.startedAt > 0.12f && (signals.attackStart || drawStarted || (dataChanged && !otherHand) || ashesBegan);
-			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart || signals.softStart || ashesNow) : next);
+			// Elden Combat: a hit window after the last one's follow-through is the next attack of its chain (a second window
+			// while one is open is the same swing: the other weapon of a two-weapon attack)
+			const bool eldenNext = eldenHit && now >= a_t.windowUntil;
+			const bool next = a_t.attack && now - a_t.startedAt > 0.12f && (signals.attackStart || drawStarted || (dataChanged && !otherHand) || ashesBegan || eldenNext);
+			const bool begin = a_drawn && (!a_t.attack ? (melee || signals.attackStart || signals.softStart || ashesNow || eldenHit) : next);
 			if (begin) {
 				if (a_t.attack) {
 					EndAttack(a_t, "the next attack began");
 				}
-				start(ashesBegan ? "Ashes of War's move" : signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : signals.softStart ? "framework start event" : "attack state",
+				start(ashesBegan ? "Ashes of War's move" : signals.attackStart ? "start event" : drawStarted ? "the game's wind-up" : dataChanged ? "new attack data" : eldenHit ? "Elden Combat's hit window" : signals.softStart ? "framework start event" : "attack state",
 					dataChanged ? previousData : data);
 			}
 			if (signals.powerStart) {
@@ -2028,6 +2036,8 @@ namespace Trails
 				MarkPower(a_t, "animation event");
 			} else if (melee && dataPower && dataFresh) {
 				MarkPower(a_t, "attack data");
+			} else if (eldenHit && dataPower) {
+				MarkPower(a_t, "Elden Combat's heavy attack");  // it sets the attack data of its heavies to a power attack's
 			} else if (!a_t.power && now - a_t.startedAt > 0.1f && BfcoPowerAttacking(a_actor)) {
 				MarkPower(a_t, "BFCO's power attack state");
 			}
@@ -2040,7 +2050,7 @@ namespace Trails
 			} else {
 				a_t.noneFor += a_dt;
 			}
-			a_t.eventHands |= (signals.swingRight ? 1 : 0) | (signals.swingLeft ? 2 : 0) | (signals.collisionAdd & 3);
+			a_t.eventHands |= (signals.swingRight ? 1 : 0) | (signals.swingLeft ? 2 : 0) | (signals.collisionAdd & 3) | (eldenHit ? signals.eldenHands : 0);
 			auto& past = CurrentPast(a_t);
 			past.hands = a_t.nameHands ? a_t.nameHands : a_t.eventHands ? a_t.eventHands : 3;
 			past.named = a_t.nameHands != 0;
@@ -2091,6 +2101,14 @@ namespace Trails
 			}
 			if (signals.hit) {
 				MarkStrike(a_t, a_actor, now, "hit", signals.hitHands);
+			} else if (eldenHit) {
+				// the strike up to the window's start traced back, the rest of it live
+				MarkStrike(a_t, a_actor, now, "Elden Combat's hit window", signals.eldenHands);
+				a_t.windowUntil = std::max(a_t.windowUntil, now + kEldenWindow * (a_t.power ? kPowerSwingMult : 1.0f) / AttackSpeed(a_actor));
+				if (Debug()) {
+					logs::info("{:08X}: Elden Combat's hit window opens ({})", a_t.formID,
+						signals.eldenHands == 1 ? "right weapon" : signals.eldenHands == 2 ? "left weapon" : "either weapon");
+				}
 			} else if (a_t.swingAt >= 0.0f && now - a_t.swingAt > SwingWindow(a_t, a_actor) + 0.05f) {
 				// a swing whose hit event never came (some custom animations): the strike is the fastest moment
 				MarkStrike(a_t, a_actor, FastestSince(a_t, a_t.swingAt), "fastest moment (no hit event)", a_t.eventHands);

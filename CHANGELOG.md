@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1
+
+- Elden Combat (Definitive and AIO): its attacks now leave trails, for you and for the enemies it animates. Heavy attacks count as power attacks.
+
 ## 2.7
 
 - Axes, maces and hammers: the trail follows the cutting edge (or the striking face) over its whole height, from the side that leads the swing. Two-handed weapons no longer leave particles at the butt end of the haft, and an axe's hip strap is no longer taken for part of its head.
